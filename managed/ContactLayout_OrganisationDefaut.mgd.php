@@ -70,15 +70,15 @@ return [
             'is_active' => FALSE,
           ],
           [
-            'id' => 'custom_11',
-            'is_active' => FALSE,
-          ],
-          [
-            'id' => 'custom_13',
-            'is_active' => FALSE,
-          ],
-          [
             'id' => 'log',
+            'is_active' => TRUE,
+          ],
+          [
+            'id' => 'custom_15',
+            'is_active' => TRUE,
+          ],
+          [
+            'id' => 'custom_17',
             'is_active' => TRUE,
           ],
         ],
