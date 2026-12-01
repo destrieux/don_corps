@@ -78,7 +78,7 @@ return [
         'saved_search_id.name' => 'Personnels_id3q',
         'type' => 'table',
         'settings' => [
-          'description' => E::ts(''),
+          'description' => '',
           'sort' => [
             ['sort_name', 'ASC'],
           ],

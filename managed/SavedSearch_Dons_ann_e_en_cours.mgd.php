@@ -47,7 +47,7 @@ return [
         'saved_search_id.name' => 'Dons_ann_e_en_cours',
         'type' => 'table',
         'settings' => [
-          'description' => E::ts(''),
+          'description' => '',
           'sort' => [],
           'limit' => 0,
           'pager' => FALSE,

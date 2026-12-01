@@ -24,6 +24,11 @@ return [
           'where' => [
             ['start_date', '=', 'this.year'],
             ['is_active', '=', TRUE],
+            [
+              'event_type_id:name',
+              '=',
+              'Cérémonie Hommage',
+            ],
           ],
           'groupBy' => [],
           'join' => [
@@ -70,7 +75,7 @@ return [
         'saved_search_id.name' => 'Bilan_c_r_monies_ann_e_en_cours',
         'type' => 'table',
         'settings' => [
-          'description' => E::ts(''),
+          'description' => '',
           'sort' => [
             ['start_date', 'ASC'],
           ],
@@ -95,7 +100,7 @@ return [
             [
               'type' => 'field',
               'key' => 'loc_block_id.address_id.city',
-              'label' => E::ts(''),
+              'label' => '',
               'sortable' => TRUE,
             ],
           ],

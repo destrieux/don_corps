@@ -68,7 +68,7 @@ return [
         'saved_search_id.name' => 'Centres_d_accueil_des_corps',
         'type' => 'table',
         'settings' => [
-          'description' => E::ts(''),
+          'description' => '',
           'sort' => [
             [
               'Contact_Address_contact_id_01.city',

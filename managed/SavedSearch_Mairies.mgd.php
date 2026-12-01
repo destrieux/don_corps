@@ -80,7 +80,7 @@ return [
         'saved_search_id.name' => 'Mairies',
         'type' => 'table',
         'settings' => [
-          'description' => E::ts(''),
+          'description' => '',
           'sort' => [
             [
               'address_primary.city',

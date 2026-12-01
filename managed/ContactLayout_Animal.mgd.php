@@ -13,7 +13,7 @@ return [
         'label' => E::ts('Animal'),
         'contact_type' => 'Individual',
         'contact_sub_type' => ['Animal'],
-        'weight' => 8,
+        'weight' => 9,
         'blocks' => [
           [
             [
@@ -96,14 +96,12 @@ return [
             'icon' => 'crm-i fa-ambulance',
           ],
           [
-            'id' => 'custom_13',
-            'is_active' => 1,
-            'icon' => 'crm-i fa-sign-language',
+            'id' => 'custom_15',
+            'is_active' => TRUE,
           ],
           [
-            'id' => 'custom_11',
-            'is_active' => 1,
-            'icon' => 'crm-i fa-flask',
+            'id' => 'custom_17',
+            'is_active' => TRUE,
           ],
         ],
         'settings' => [

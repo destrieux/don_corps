@@ -1,6 +1,9 @@
 <?php
 eval(`cv php:boot`);
 use CRM_DonCorps_ExtensionUtil as E;
+use Civi\DonCorps\WPUsers\WPPriviledges;
+use Civi\DonCorps\Export\OptionValues;
+use Civi\DonCorps\Export\CleanManagedFiles;
 
 $exp_dir = './managed/';       // racine du répertoire d'import export
 
@@ -214,296 +217,139 @@ $exp_dir = './managed/';       // racine du répertoire d'import export
         return true;
   } // fin de définition de la fonction replaceInfile
 
-### Fin de la définition des fonctions
 
-### Export des Contact Layouts :
- #  civix exports crée tous les layouts avec le même nom qu'il faut modifier
- #  Il faut aussi modifier le nom dans le fichier mgd
- #  Contact layout utilise les profiles (UFgroups) spécifiques qui sont gérés avec les fichiers MGD
- #  Ces profils font référence à des champs custom en utilisant leur nom dans la base qui peut varier selon les installations
- #  On crée ici une table de correspondance, ./managed/ufnameconversion.txt qui contient pour chaque champ des profils :
- #    - le field_name (reference à celui de la table dans la base
- #    - le label (valeur affichée)
- #    - le nom du custom field associé (field_name:name).
- #
- #  ATTENTION : la MAJ des custom fields de cette table n'est pas automatique :
- #  La requete suivante retourne les field_name:name en API mais PAS en script
- #  Avant un export, des managed files, il faut lancer cette requete dans l'api,
- #  en récupérer le résultat en php et le coller en dessous, dans $uFFields
-  /*
+### Export des groupes de champs personnalisés (custom groups)
+  $customGroups = civicrm_api4('CustomGroup', 'get', [
+      'select' => [
+        'id',
+        'name',
+      ],
+      'where' => [
+        ['base_module', '=', 'don_corps'],
+      ],
+      'orderBy' => [
+        'id' => 'ASC',
+      ],
+      'checkPermissions' => FALSE,
+    ]);
 
-  $uFFields = civicrm_api4('UFField', 'get', [
-    'select' => [
-      'field_name',
-      'label',
-      'field_name:name',
-    ],
-    'where' => [
-      ['field_name', 'CONTAINS', 'custom_'],
-    ],
-    'orderBy' => [
-      'field_name' => 'ASC',
-    ],
-    'checkPermissions' => FALSE,
-  ]);
-
-  */
-
-/* # Création de la table de correspondance
-        $uFFields=
-        [
-      [
-        'id' => 168,
-        'field_name' => 'custom_114',
-        'label' => E::ts('Provenance'),
-        'field_name:name' => 'animal.Provenance',
-      ],
-      [
-        'id' => 167,
-        'field_name' => 'custom_115',
-        'label' => E::ts('Espèce'),
-        'field_name:name' => 'animal.Esp_ce',
-      ],
-      [
-        'id' => 160,
-        'field_name' => 'custom_29',
-        'label' => E::ts('Civilité'),
-        'field_name:name' => 'Compl_m_nt_tat_civil.Civilit_user',
-      ],
-      [
-        'id' => 172,
-        'field_name' => 'custom_29',
-        'label' => E::ts('Civilité'),
-        'field_name:name' => 'Compl_m_nt_tat_civil.Civilit_user',
-      ],
-      [
-        'id' => 182,
-        'field_name' => 'custom_29',
-        'label' => E::ts('Civilité'),
-        'field_name:name' => 'Compl_m_nt_tat_civil.Civilit_user',
-      ],
-      [
-        'id' => 190,
-        'field_name' => 'custom_29',
-        'label' => E::ts('Civilité'),
-        'field_name:name' => 'Compl_m_nt_tat_civil.Civilit_user',
-      ],
-      [
-        'id' => 208,
-        'field_name' => 'custom_29',
-        'label' => E::ts('Civilité'),
-        'field_name:name' => 'Compl_m_nt_tat_civil.Civilit_user',
-      ],
-      [
-        'id' => 154,
-        'field_name' => 'custom_31',
-        'label' => E::ts('Ville de naissance'),
-        'field_name:name' => 'Compl_m_nt_tat_civil.Ville_de_naissance',
-      ],
-      [
-        'id' => 155,
-        'field_name' => 'custom_32',
-        'label' => E::ts('Année naissance (auto)'),
-        'field_name:name' => 'Compl_m_nt_tat_civil.Ann_e_naissance',
-      ],
-      [
-        'id' => 185,
-        'field_name' => 'custom_33',
-        'label' => E::ts('Adresse incorrecte'),
-        'field_name:name' => 'Compl_m_nt_tat_civil.Adresse_incorrecte',
-      ],
-      [
-        'id' => 152,
-        'field_name' => 'custom_34',
-        'label' => E::ts('Heure du décès'),
-        'field_name:name' => 'Compl_m_nt_tat_civil.Heure_du_d_c_s',
-      ],
-      [
-        'id' => 158,
-        'field_name' => 'custom_34',
-        'label' => E::ts('Heure du décès'),
-        'field_name:name' => 'Compl_m_nt_tat_civil.Heure_du_d_c_s',
-      ],
-      [
-        'id' => 171,
-        'field_name' => 'custom_34',
-        'label' => E::ts('Heure du décès'),
-        'field_name:name' => 'Compl_m_nt_tat_civil.Heure_du_d_c_s',
-      ],
-      [
-        'id' => 159,
-        'field_name' => 'custom_35',
-        'label' => E::ts('Année de décès (auto)'),
-        'field_name:name' => 'Compl_m_nt_tat_civil.Ann_e_de_d_c_s_auto_',
-      ],
-      [
-        'id' => 163,
-        'field_name' => 'custom_36',
-        'label' => E::ts('Date envoi informations'),
-        'field_name:name' => 'Demandeur_information.Date_d_envoi_d_informations',
-      ],
-      [
-        'id' => 147,
-        'field_name' => 'custom_37',
-        'label' => E::ts('Avis du Comité éthique'),
-        'field_name:name' => 'Devenir_du_corps.CESP',
-      ],
-      [
-        'id' => 148,
-        'field_name' => 'custom_38',
-        'label' => E::ts('ref avis Comité éthique'),
-        'field_name:name' => 'Devenir_du_corps.ref_avis_CESP',
-      ],
-      [
-        'id' => 179,
-        'field_name' => 'custom_40',
-        'label' => E::ts("Type d'opération funéraire réalisée"),
-        'field_name:name' => 'Devenir_du_corps.devenir_effectif_du_corps',
-      ],
-      [
-        'id' => 178,
-        'field_name' => 'custom_41',
-        'label' => E::ts('Date de sortie définitive'),
-        'field_name:name' => 'Devenir_du_corps.Date_de_sortie_d_finitive',
-      ],
-      [
-        'id' => 180,
-        'field_name' => 'custom_42',
-        'label' => E::ts('Date opérations funéraires'),
-        'field_name:name' => 'Devenir_du_corps.Date_op_rations_fun_raires',
-      ],
-      [
-        'id' => 181,
-        'field_name' => 'custom_43',
-        'label' => E::ts('Date approximative de réalisation des opérations funéraires'),
-        'field_name:name' => 'Devenir_du_corps.Date_approximative_de_r_alisation_des_op_rations_fun_raires',
-      ],
-      [
-        'id' => 206,
-        'field_name' => 'custom_44',
-        'label' => E::ts('Date de restitution'),
-        'field_name:name' => 'Devenir_du_corps.Date_de_restitution',
-      ],
-      [
-        'id' => 207,
-        'field_name' => 'custom_45',
-        'label' => E::ts('Pompes funèbres mandatées par personne référente'),
-        'field_name:name' => 'Devenir_du_corps.Pompes_fun_bres_mandat_es_par_proches',
-      ],
-      [
-        'id' => 205,
-        'field_name' => 'custom_46',
-        'label' => E::ts('Souhait funeraire personne reférente'),
-        'field_name:name' => 'Devenir_du_corps.Souhait_funeraire_personne_ref_rente',
-      ],
-      [
-        'id' => 213,
-        'field_name' => 'custom_54',
-        'label' => E::ts('Centre de don'),
-        'field_name:name' => 'Promesse_de_don.Centre_de_don',
-      ],
-      [
-        'id' => 215,
-        'field_name' => 'custom_55',
-        'label' => E::ts('N° de don'),
-        'field_name:name' => 'Promesse_de_don.N_de_don',
-      ],
-      [
-        'id' => 214,
-        'field_name' => 'custom_56',
-        'label' => E::ts('Date du don'),
-        'field_name:name' => 'Promesse_de_don.Date_du_don',
-      ],
-    ];
-
-    # On vérifie que pour chaque UF field il y a bien un label, field_name:name et field_name
-
-    foreach ($uFFields as $uFField){
-      if ($uFField['field_name:name'] && $uFField['field_name'] && $uFField['label']){
-      } else {
-        echo "---Erreur".PHP_EOL;
-        echo "UFfield ".$uFField['id']." incomplet".PHP_EOL;
-        echo "Les trois champs 'field_name:name' 'field_name' et 'label doivent avoir une valeur".PHP_EOL;
-        print_r($uFField);
-        exit;
+    if(isset ($customGroups[0])){
+      foreach ($customGroups as $customGroup){
+        echo "exporting CustomGroup ".$customGroup['name']." (".$customGroup['id'].")".PHP_EOL;
+        $cmd = "civix export CustomGroup ".$customGroup['id'];
+        echo $cmd.PHP_EOL;
+        exec($cmd, $output, $retval);
+        echo "Returned with status $retval and output:\n";
+        print_r($output);
+        unset ($output);
       }
     }
 
-    $convert=$uFFields;
+  
+### Fin de l'export des groupes de champs personnalisés (custom groups)
 
-    # Ecriture de la table de correspondance
-    $exp_file = 'managed/ufnameconversion.txt'  ;        // nom du fichier à exporter
-    file_put_contents($exp_file, json_encode($convert, JSON_PRETTY_PRINT));
-    echo "Fichier de conversion sauvegardé : ".$exp_file.PHP_EOL;
-## Fin de l'écriture de la table de correspondance */
+### Export des options de choix multiples (Option groups)
+  OptionValues::export("activity_type", "Entities_to_create_types_activites.php");
+  OptionValues::export("event_type", "Entities_to_create_types_evenements.php");
+  OptionValues::export("document_type", "Entities_to_create_types_documents.php");
+  OptionValues::export("email_greeting", "Entities_to_create_salutations_email.php");
+  OptionValues::export("postal_greeting", "Entities_to_create_salutations_postale.php");
+  OptionValues::export("gender", "Entities_to_create_genre.php");
+  
+/* 
+  $optionGroups = civicrm_api4('OptionGroup', 'get', [
+      'select' => [
+        'id',
+        'name',
+      ],
+      'where' => [
+        ['OR', [['name', '=', 'event_type'],['name', '=', 'document_type'], ['name', '=', 'activity_type'], ['name', '=', 'email_greeting'], ['name', '=', 'gender'], ['name', '=', 'postal_greeting']]],
+      ],
+      'checkPermissions' => FALSE,
+    ]);
 
+    if(isset ($optionGroups[0])){
+      foreach ($optionGroups as $optionGroup){
+        echo "exporting optionGroups ".$optionGroup['name']." (".$optionGroup['id'].")".PHP_EOL;
+        $cmd = "civix export OptionGroup ".$optionGroup['id'];
+        echo $cmd.PHP_EOL;
+        exec($cmd, $output, $retval);
+        echo "Returned with status $retval and output:\n";
+        print_r($output);
+        unset ($output);
 
-### Export des CiviRulesRules ne fonctione pas bien 
+        rename('managed/OptionGroup_'.$optionGroup['name'].'.mgd.php', 'managed/05_OptionGroup_'.$optionGroup['name'].'.mgd.php');
 
-/* $civiRulesRules = civicrm_api4('CiviRulesRule', 'get', [
-  'select' => [
-    'id',
-    'label',
-  ],
-  'where' => [
-    ['base_module', '=', 'don_corps'],
-  ], 
-      'orderBy' => [
-        'name' => 'ASC',
-  ],
-  'checkPermissions' => FALSE,
-]);
-
-
-
-  if(isset ($civiRulesRules[0])){
-    foreach ($civiRulesRules as $civiRulesRule){
-      echo "exporting CiviRulesRules ".$civiRulesRule['label']." (".$civiRulesRule['id'].")".PHP_EOL;
-      $cmd = "civix export CiviRulesRule ".$civiRulesRule['id'];
-      echo $cmd.PHP_EOL;
-      exec($cmd, $output, $retval);
-      echo "Returned with status $retval and output:\n";
-      print_r($output);
-      unset ($output);
+      }
     }
-  }
 
-### Fin de l'export des CiviRulesRules
-
-### Export des CiviRulesAction
-
-$CiviRulesActions = civicrm_api4('CiviRulesAction', 'get', [
-  'select' => [
-    'id',
-    'label',
-  ],
-  'where' => [
-    ['base_module', '=', 'don_corps'],
-  ], 
-      'orderBy' => [
-        'name' => 'ASC',
-  ],
-  'checkPermissions' => FALSE,
-]);
-
-
-  if(isset ($CiviRulesActions[0])){
-    foreach ($CiviRulesActions as $CiviRulesAction){
-      echo "exporting CiviRulesAction ".$CiviRulesAction['label']." (".$CiviRulesAction['id'].")".PHP_EOL;
-      $cmd = "civix export CiviRulesAction ".$CiviRulesAction['id'];
-      echo $cmd.PHP_EOL;
-      exec($cmd, $output, $retval);
-      echo "Returned with status $retval and output:\n";
-      print_r($output);
-      unset ($output);
-    }
-  }
  */
-### Fin de l'export des CiviRulesAction
 
 
+### Fin de l'export des options de choix multiples (Option groups)
+
+### Nettoyage des fichiers mgd pour choix multiples et champs perso
+CleanManagedFiles::cleanMgd();
+
+  ### Export des Saved searches non crées avec civix export afform (pour tokens et purges)
+
+$tags = ['Requêtes utilisées pour les purges', 'tokens'];
+        // sauve les mgd files et crée un fichier managed/tags_searches.txt
+        // qui liste le tag de chaque search, non exporté avec le search
+
+$tags_searches = []; // tableau donnant le tag à modifier pour chaque search
+
+foreach ($tags as $tag){
+  echo "----------------TAG ".$tag."-------------------------".PHP_EOL;
 
 
+  $savedSearches = \Civi\Api4\SavedSearch::get(FALSE)
+  ->addSelect('label', 'id','name')
+  ->addWhere('base_module', '=', 'don_corps')
+  ->addWhere('tags:label', 'IN', $tag)
+  ->execute();
+
+  if(isset ($savedSearches[0])){
+    foreach ($savedSearches as $savedSearch){
+      echo "exporting Search ".$savedSearch['label']." (".$savedSearch['id'].")".PHP_EOL;
+      $cmd = "civix export SavedSearch ".$savedSearch['id'];
+      exec($cmd, $output, $retval);
+      //echo "Returned with status $retval and output:\n";
+      //print_r($output);
+      //unset ($output);
+      
+      $tags_searches [] = [           // ajoute une entrée à la table 
+        'search'  => $savedSearch['name'],
+        'tag'     => $tag,
+      ];
+    }
+  }
+}
+
+$exp_file=$exp_dir."tags_searches.txt";
+file_put_contents($exp_file, json_encode($tags_searches, JSON_PRETTY_PRINT));
+echo count($tags_searches)." tags pour searches exportés dans ".$exp_file.PHP_EOL;
+
+### Fin de l'export des Saved searches non crées avec civix export afform
+
+### Export de l'option Value OptionGroup_cg_extend_objects_Saisine
+  $name ='civicrm_saisine';
+  $optionValue = \Civi\Api4\OptionValue::get(FALSE)
+    ->addSelect('id')
+    ->addWhere('name', '=', $name)
+    ->execute()
+    ->first();
+
+    if ($optionValue) {
+      $cmd = "civix export OptionValue ".$optionValue['id'];
+      exec($cmd, $output, $retval);
+      echo "Returned with status $retval and output:\n";
+      print_r($output);
+      unset ($output);
+
+      rename('managed/OptionValue_'.$name.'.mgd.php', 'managed/05_OptionValue_'.$name.'.mgd.php');
+      
+    }
 
   # Export des UF Groups avec civix export
     $uFGroups = civicrm_api4('UFGroup', 'get', [
@@ -567,8 +413,6 @@ $CiviRulesActions = civicrm_api4('CiviRulesAction', 'get', [
     }
   # Fin de l'export des ContactLayouts avec civix export
 
-### Fin de l'export des contactlayouts
-
 ### Export des Tags
   $tags = civicrm_api4('Tag', 'get', [
       'select' => [
@@ -593,37 +437,6 @@ $CiviRulesActions = civicrm_api4('CiviRulesAction', 'get', [
       }
     }
 ### Fin de l'export des Tags
-
-
-### Export des Saved searches non crées avec civix export afform (pour tokens et purges)
-  $savedSearches = civicrm_api4('SavedSearch', 'get', [
-      'select' => [
-        'id',
-        'label',
-      ],
-      'where' => [
-        ['base_module', '=', 'don_corps'],
-        ['tags:label', 'IN', ['Requêtes utilisées pour les purges', 'tokens']],
-      ],
-      'orderBy' => [
-        'name' => 'ASC',
-      ],
-      'checkPermissions' => FALSE,
-    ]);
-
-  if(isset ($savedSearches[0])){
-    foreach ($savedSearches as $savedSearch){
-      echo "exporting Search ".$savedSearch['label']." (".$savedSearch['id'].")".PHP_EOL;
-      $cmd = "civix export SavedSearch ".$savedSearch['id'];
-      echo $cmd.PHP_EOL;
-      exec($cmd, $output, $retval);
-      echo "Returned with status $retval and output:\n";
-      print_r($output);
-      unset ($output);
-    }
-  }
-
-### Fin de l'export des Saved searches non crées avec civix export afform
 
 ### Export du Groupe archives
   $groups = civicrm_api4('Group', 'get', [
@@ -650,60 +463,17 @@ $CiviRulesActions = civicrm_api4('CiviRulesAction', 'get', [
   }
 ### Fin de l'export du Groupe archives
 
-### Export des groupes de champs personnalisés (custom groups)
-  $customGroups = civicrm_api4('CustomGroup', 'get', [
-      'select' => [
-        'id',
-        'name',
-      ],
-      'where' => [
-        ['base_module', '=', 'don_corps'],
-      ],
-      'orderBy' => [
-        'id' => 'ASC',
-      ],
-      'checkPermissions' => FALSE,
-    ]);
 
-    if(isset ($customGroups[0])){
-      foreach ($customGroups as $customGroup){
-        echo "exporting CustomGroup ".$customGroup['name']." (".$customGroup['id'].")".PHP_EOL;
-        $cmd = "civix export CustomGroup ".$customGroup['id'];
-        echo $cmd.PHP_EOL;
-        exec($cmd, $output, $retval);
-        echo "Returned with status $retval and output:\n";
-        print_r($output);
-        unset ($output);
-      }
-    }
-### Fin de l'export des groupes de champs personnalisés (custom groups)
 
-### Export des options de choix multiples (Option groups)
-  $optionGroups = civicrm_api4('OptionGroup', 'get', [
-      'select' => [
-        'id',
-        'name',
-      ],
-      'where' => [
-        ['OR', [['name', '=', 'document_type'], ['name', '=', 'activity_type'], ['name', '=', 'email_greeting'], ['name', '=', 'gender'], ['name', '=', 'postal_greeting']]],
-      ],
-      'checkPermissions' => FALSE,
-    ]);
 
-    if(isset ($optionGroups[0])){
-      foreach ($optionGroups as $optionGroup){
-        echo "exporting optionGroups ".$optionGroup['name']." (".$optionGroup['id'].")".PHP_EOL;
-        $cmd = "civix export OptionGroup ".$optionGroup['id'];
-        echo $cmd.PHP_EOL;
-        exec($cmd, $output, $retval);
-        echo "Returned with status $retval and output:\n";
-        print_r($output);
-        unset ($output);
-      }
-    }
+
+
 ### Fin de l'export des options de choix multiples (Option groups)
 
 ### Export des formulaires (afforms)
+ # Lorsqu'on exporte un formulaire lié à une recherche, 
+ # la recherche est sauvegardée dans le meme temps
+ # Il est inutile de le faire 
   $afforms = civicrm_api4('Afform', 'get', [
     'where' => [
       ['base_module', '=', 'don_corps'],
@@ -730,9 +500,22 @@ $CiviRulesActions = civicrm_api4('CiviRulesAction', 'get', [
   }
 ### Fin de l'export des formulaires (afforms)
 
+### Export des afblockCustom, utilisé pour creer/modifier/voir les utilisations
+  $blocks = [
+    'afformViewCustom_Utilisation_du_corps', 
+    'afblockCustom_Utilisation_du_corps'
+    ];
+
+  foreach ($blocks as $block){
+    $cmd = "civix export Afform ".$block;
+    echo $cmd.PHP_EOL;
+    exec($cmd, $output, $retval);
+  }
+### Fin de l'export du bloc afblockCustom_Utilisation_du_corps
+
 ### Export des menus de navigation
   // remove navigation menus mgd files created by afform (sinon doublons)
-  $navigations = scandir($exp_dir);  // récupère l liste des fichiers contenus dans managed
+  $navigations = scandir($exp_dir);  // récupère la liste des fichiers contenus dans managed
 
   foreach($navigations as $navigation){
       if(preg_match("/Navigation/i",$navigation)){
@@ -792,6 +575,9 @@ $CiviRulesActions = civicrm_api4('CiviRulesAction', 'get', [
         export_stuffCDC('Email','CDC', $exp_file);
 
 ### Fin de l'export des CDC dans le repertoire managed/
+
+### Export des privilèges civicrm selon le rôle WP
+  WPPriviledges::ExportCaps('00_Civicrm_WP_perm.txt');
 
 
 

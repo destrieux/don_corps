@@ -10,14 +10,14 @@ return [
     'params' => [
       'version' => 4,
       'values' => [
-        'label' => E::ts('Cérémonies'),
+        'label' => E::ts('Evènements'),
         'name' => 'EventsDDC',
         'icon' => 'crm-i fa-users',
         'permission' => [
           'access CiviEvent',
         ],
         'has_separator' => NULL,
-        'weight' => 47,
+        'weight' => 51,
       ],
       'match' => ['name', 'domain_id'],
     ],
@@ -30,7 +30,7 @@ return [
     'params' => [
       'version' => 4,
       'values' => [
-        'label' => E::ts('Tableau de bord Cérémonies'),
+        'label' => E::ts('Tableau de bord Evènements'),
         'name' => 'Tableau de bord Ceremonies',
         'url' => 'civicrm/event?reset=1',
         'permission' => [
@@ -51,7 +51,7 @@ return [
     'params' => [
       'version' => 4,
       'values' => [
-        'label' => E::ts('Nouvelle cérémonie'),
+        'label' => E::ts('Nouvel évènement'),
         'name' => 'Nouvelle cérémonie',
         'url' => 'civicrm/event/add?reset=1&action=add',
         'permission' => [
@@ -72,7 +72,7 @@ return [
     'params' => [
       'version' => 4,
       'values' => [
-        'label' => E::ts('Gérer les cérémonies'),
+        'label' => E::ts('Gérer les évènements'),
         'name' => 'Gérer les cérémonies',
         'url' => 'civicrm/event/manage?reset=1',
         'permission' => [
@@ -93,7 +93,7 @@ return [
     'params' => [
       'version' => 4,
       'values' => [
-        'label' => E::ts('Modèles de Cérémonies'),
+        'label' => E::ts('Modèles d\'évènements'),
         'name' => 'Modèles de Cérémonies',
         'url' => 'civicrm/admin/eventTemplate?reset=1',
         'permission' => [
@@ -107,17 +107,15 @@ return [
     ],
   ],
   [
-    'name' => 'Navigation_EventsDDC_Navigation_D_funts_sans_PAQPF',
+    'name' => 'Navigation_EventsDDC_Navigation_C_r_monies',
     'entity' => 'Navigation',
     'cleanup' => 'unused',
     'update' => 'unmodified',
     'params' => [
       'version' => 4,
       'values' => [
-        'label' => E::ts('Défunts sans PAQPF'),
-        'name' => 'Défunts sans PAQPF',
-        'url' => 'civicrm/pasPAQPF',
-        'icon' => 'crm-i fa-square-poll-horizontal',
+        'label' => E::ts('Cérémonies'),
+        'name' => 'Cérémonies',
         'permission' => ['access CiviCRM'],
         'permission_operator' => 'AND',
         'parent_id.name' => 'EventsDDC',
@@ -127,26 +125,7 @@ return [
     ],
   ],
   [
-    'name' => 'Navigation_EventsDDC_Navigation_PAQPF',
-    'entity' => 'Navigation',
-    'cleanup' => 'unused',
-    'update' => 'unmodified',
-    'params' => [
-      'version' => 4,
-      'values' => [
-        'label' => E::ts('Statut des PAQPF pour cérémonies'),
-        'name' => 'PAQPF',
-        'url' => 'civicrm/PAQPF',
-        'icon' => 'crm-i fa-square-poll-horizontal',
-        'permission' => ['access CiviCRM'],
-        'permission_operator' => 'AND',
-        'parent_id.name' => 'EventsDDC',
-      ],
-      'match' => ['name', 'domain_id'],
-    ],
-  ],
-  [
-    'name' => 'Navigation_EventsDDC_Navigation_Register_Event_Participant',
+    'name' => 'Navigation_EventsDDC_Navigation_C_r_monies_Navigation_Inscrire_un_Participant_une_C_r_monie',
     'entity' => 'Navigation',
     'cleanup' => 'unused',
     'update' => 'unmodified',
@@ -154,15 +133,161 @@ return [
       'version' => 4,
       'values' => [
         'label' => E::ts('Inscrire un Participant à une Cérémonie'),
-        'name' => 'Register Event Participant',
+        'name' => 'Inscrire un Participant à une Cérémonie',
         'url' => 'civicrm/participant/add?reset=1&action=add&context=standalone',
-        'permission' => [
-          'access CiviCérémonie',
-          'access CiviCRM',
-        ],
-        'permission_operator' => 'OR',
+        'permission' => ['access CiviCRM'],
+        'permission_operator' => 'AND',
+        'parent_id.name' => 'Cérémonies',
+      ],
+      'match' => ['name', 'domain_id'],
+    ],
+  ],
+  [
+    'name' => 'Navigation_EventsDDC_Navigation_C_r_monies_Navigation_D_funts_dans_PAQPF',
+    'entity' => 'Navigation',
+    'cleanup' => 'unused',
+    'update' => 'unmodified',
+    'params' => [
+      'version' => 4,
+      'values' => [
+        'label' => E::ts('Défunts sans PAQPF'),
+        'name' => 'Défunts dans PAQPF',
+        'url' => 'civicrm/pasPAQPF',
+        'icon' => 'crm-i fa-square-poll-horizontal',
+        'permission' => ['access CiviCRM'],
+        'permission_operator' => 'AND',
+        'parent_id.name' => 'Cérémonies',
+      ],
+      'match' => ['name', 'domain_id'],
+    ],
+  ],
+  [
+    'name' => 'Navigation_EventsDDC_Navigation_C_r_monies_Navigation_Statuts_des_PAQPF',
+    'entity' => 'Navigation',
+    'cleanup' => 'unused',
+    'update' => 'unmodified',
+    'params' => [
+      'version' => 4,
+      'values' => [
+        'label' => E::ts('Statuts des PAQPF'),
+        'name' => 'Statuts des PAQPF',
+        'url' => 'civicrm/PAQPF',
+        'icon' => 'crm-i fa-square-poll-horizontal',
+        'permission' => ['access CiviCRM'],
+        'permission_operator' => 'AND',
+        'parent_id.name' => 'Cérémonies',
+      ],
+      'match' => ['name', 'domain_id'],
+    ],
+  ],
+  [
+    'name' => 'Navigation_EventsDDC_Navigation_C_r_monies_Navigation_In_memoriam',
+    'entity' => 'Navigation',
+    'cleanup' => 'unused',
+    'update' => 'unmodified',
+    'params' => [
+      'version' => 4,
+      'values' => [
+        'label' => E::ts('In memoriam'),
+        'name' => 'In memoriam',
+        'url' => 'civicrm/memoriam',
+        'icon' => 'crm-i fa-people-group',
+        'permission' => ['access CiviCRM'],
+        'permission_operator' => 'AND',
+        'parent_id.name' => 'Cérémonies',
+      ],
+      'match' => ['name', 'domain_id'],
+    ],
+  ],
+  [
+    'name' => 'Navigation_EventsDDC_Navigation_Activit_s_au_laboratoire',
+    'entity' => 'Navigation',
+    'cleanup' => 'unused',
+    'update' => 'unmodified',
+    'params' => [
+      'version' => 4,
+      'values' => [
+        'label' => E::ts('Activités au laboratoire'),
+        'name' => 'Activités au laboratoire',
+        'permission' => ['access CiviCRM'],
+        'permission_operator' => 'AND',
         'parent_id.name' => 'EventsDDC',
-        'has_separator' => 2,
+      ],
+      'match' => ['name', 'domain_id'],
+    ],
+  ],
+  [
+    'name' => 'Navigation_EventsDDC_Navigation_Activit_s_au_laboratoire_Navigation_Nouvelle_saisine',
+    'entity' => 'Navigation',
+    'cleanup' => 'unused',
+    'update' => 'unmodified',
+    'params' => [
+      'version' => 4,
+      'values' => [
+        'label' => E::ts('Nouvelle saisine'),
+        'name' => 'Nouvelle saisine',
+        'url' => 'civicrm/Saisine',
+        'icon' => 'crm-i fa-wpforms',
+        'permission' => ['access CiviCRM'],
+        'permission_operator' => 'AND',
+        'parent_id.name' => 'Activités au laboratoire',
+      ],
+      'match' => ['name', 'domain_id'],
+    ],
+  ],
+  [
+    'name' => 'Navigation_EventsDDC_Navigation_Activit_s_au_laboratoire_Navigation_Recherche_Saisine',
+    'entity' => 'Navigation',
+    'cleanup' => 'unused',
+    'update' => 'unmodified',
+    'params' => [
+      'version' => 4,
+      'values' => [
+        'label' => E::ts('Recherche Saisine'),
+        'name' => 'Recherche Saisine',
+        'url' => 'civicrm/rechSaisine',
+        'icon' => 'crm-i fa-magnifying-glass',
+        'permission' => ['access CiviCRM'],
+        'permission_operator' => 'AND',
+        'parent_id.name' => 'Activités au laboratoire',
+      ],
+      'match' => ['name', 'domain_id'],
+    ],
+  ],
+  [
+    'name' => 'Navigation_EventsDDC_Navigation_Activit_s_au_laboratoire_Navigation_Nouvelle_activit_',
+    'entity' => 'Navigation',
+    'cleanup' => 'unused',
+    'update' => 'unmodified',
+    'params' => [
+      'version' => 4,
+      'values' => [
+        'label' => E::ts('Nouvelle activité'),
+        'name' => 'Nouvelle activité',
+        'url' => 'civicrm/NouvelleActivite',
+        'icon' => 'crm-i fa-user-doctor',
+        'permission' => ['access CiviCRM'],
+        'permission_operator' => 'AND',
+        'parent_id.name' => 'Activités au laboratoire',
+      ],
+      'match' => ['name', 'domain_id'],
+    ],
+  ],
+  [
+    'name' => 'Navigation_EventsDDC_Navigation_Activit_s_au_laboratoire_Navigation_Recherche_Activit_',
+    'entity' => 'Navigation',
+    'cleanup' => 'unused',
+    'update' => 'unmodified',
+    'params' => [
+      'version' => 4,
+      'values' => [
+        'label' => E::ts('Recherche Activité'),
+        'name' => 'Recherche Activité',
+        'url' => 'civicrm/rechActivite',
+        'icon' => 'crm-i fa-magnifying-glass',
+        'permission' => ['access CiviCRM'],
+        'permission_operator' => 'AND',
+        'parent_id.name' => 'Activités au laboratoire',
       ],
       'match' => ['name', 'domain_id'],
     ],
@@ -190,17 +315,17 @@ return [
     ],
   ],
   [
-    'name' => 'Navigation_EventsDDC_Navigation_In_Memoriam',
+    'name' => 'Navigation_EventsDDC_Navigation_Calendrier',
     'entity' => 'Navigation',
     'cleanup' => 'unused',
     'update' => 'unmodified',
     'params' => [
       'version' => 4,
       'values' => [
-        'label' => E::ts('In Memoriam'),
-        'name' => 'In Memoriam',
-        'url' => 'civicrm/memoriam',
-        'icon' => 'crm-i fa-people-group',
+        'label' => E::ts('Abonnement calendrier'),
+        'name' => 'Calendrier',
+        'url' => 'civicrm/doncorps/ical-token',
+        'icon' => 'crm-i fa-calendar-days',
         'permission' => ['access CiviCRM'],
         'permission_operator' => 'AND',
         'parent_id.name' => 'EventsDDC',

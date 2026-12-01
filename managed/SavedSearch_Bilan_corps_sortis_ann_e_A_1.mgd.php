@@ -64,7 +64,7 @@ return [
         'saved_search_id.name' => 'Bilan_corps_sortis_ann_e_A_1',
         'type' => 'table',
         'settings' => [
-          'description' => E::ts(''),
+          'description' => '',
           'sort' => [
             ['sort_name', 'ASC'],
           ],

@@ -31,6 +31,13 @@ return [
             'Contact_RelationshipCache_Contact_01.postal_greeting_id:label',
             'id',
             'id',
+            'id',
+            'id',
+            'id',
+            'id',
+            'id',
+            'id',
+            'id',
           ],
           'orderBy' => [],
           'where' => [

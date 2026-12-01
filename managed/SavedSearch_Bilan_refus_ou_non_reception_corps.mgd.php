@@ -56,7 +56,7 @@ return [
         'saved_search_id.name' => 'Bilan_refus_ou_non_reception_corps',
         'type' => 'table',
         'settings' => [
-          'description' => E::ts(''),
+          'description' => '',
           'sort' => [
             ['sort_name', 'ASC'],
           ],

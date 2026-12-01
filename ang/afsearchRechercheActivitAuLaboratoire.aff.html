@@ -1,0 +1,15 @@
+<div af-fieldset="" store-values="1">
+  <div class="af-container af-layout-inline">
+    <div class="af-container">
+      <af-field name="Event_Saisine_id_de_saisine_01.label,title,Event_Saisine_id_de_saisine_01.caracteristiques.Demandeur.display_name,Event_Saisine_id_de_saisine_01.caracteristiques.D_posant,Event_Saisine_id_de_saisine_01.description" defn="{required: false, input_attrs: {}, label: 'Recherche sur N&deg; de saisine, intitul&eacute;, d&eacute;posant ou porteur (% pour remplacer toute cha&icirc;ne de caract&egrave;res)'}" />
+    </div>
+    <div class="af-container">
+      <div class="af-container af-layout-cols">
+        <af-field name="start_date" defn="{input_type: 'Select', search_range: true, input_attrs: {}}" />
+        <af-field name="end_date" defn="{input_type: 'Select', search_range: true, input_attrs: {}}" />
+      </div>
+      <div class="af-container"></div>
+    </div>
+  </div>
+  <crm-search-display-table search-name="Activit_s_labo" display-name="Activit_s_labo_Table_1"></crm-search-display-table>
+</div>

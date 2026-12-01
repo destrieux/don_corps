@@ -13,7 +13,7 @@ return [
         'label' => E::ts('Centre de don'),
         'contact_type' => 'Organization',
         'contact_sub_type' => ['CDC', 'Emprunteur'],
-        'weight' => 7,
+        'weight' => 8,
         'blocks' => [
           [
             [
@@ -101,14 +101,12 @@ return [
             'icon' => 'crm-i fa-ambulance',
           ],
           [
-            'id' => 'custom_13',
-            'is_active' => 0,
-            'icon' => 'crm-i fa-sign-language',
+            'id' => 'custom_15',
+            'is_active' => TRUE,
           ],
           [
-            'id' => 'custom_11',
-            'is_active' => 0,
-            'icon' => 'crm-i fa-flask',
+            'id' => 'custom_17',
+            'is_active' => TRUE,
           ],
         ],
         'settings' => [

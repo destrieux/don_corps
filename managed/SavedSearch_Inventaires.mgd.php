@@ -71,7 +71,7 @@ return [
         'saved_search_id.name' => 'Inventaires',
         'type' => 'table',
         'settings' => [
-          'description' => E::ts(''),
+          'description' => '',
           'sort' => [],
           'limit' => 50,
           'pager' => [],

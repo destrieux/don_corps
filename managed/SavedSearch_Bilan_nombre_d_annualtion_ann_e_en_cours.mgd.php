@@ -75,7 +75,7 @@ return [
             ],
           ],
           'placeholder' => 0,
-          'description' => E::ts(''),
+          'description' => '',
         ],
       ],
       'match' => [

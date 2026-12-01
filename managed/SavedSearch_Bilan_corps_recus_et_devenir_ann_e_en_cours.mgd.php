@@ -69,7 +69,7 @@ return [
         'saved_search_id.name' => 'Bilan_corps_recus_et_devenir_ann_e_en_cours',
         'type' => 'table',
         'settings' => [
-          'description' => E::ts(''),
+          'description' => '',
           'sort' => [
             ['sort_name', 'ASC'],
           ],

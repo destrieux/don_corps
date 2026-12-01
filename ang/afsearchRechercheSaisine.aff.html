@@ -1,0 +1,21 @@
+<div af-fieldset="" store-values="1">
+  <div class="af-container af-layout-cols">
+    <div class="af-container">
+      <af-field name="label,description,caracteristiques.D_posant.display_name,caracteristiques.Demandeur.display_name" defn="{required: false, input_attrs: {}, label: 'Recherche sur N&deg; de saisine, intitul&eacute;, d&eacute;posant ou porteur (% pour remplacer toute cha&icirc;ne de caract&egrave;res)'}" />
+      <div class="af-container af-layout-inline">
+        <af-field name="caracteristiques.Date_d_but_de_validit_" defn="{input_type: 'Select', search_range: true, input_attrs: {}, label: 'D&eacute;but de validit&eacute;'}" />
+        <af-field name="caracteristiques.Date_fin_de_validit_" defn="{input_type: 'Select', search_range: true, input_attrs: {}, label: 'Fin de validit&eacute;'}" />
+        <af-field name="suivi.Date_avis_CESP" defn="{input_type: 'Select', search_range: true, input_attrs: {}, label: 'Date avis CESP'}" />
+      </div>
+    </div>
+    <div class="af-container">
+      <af-field name="suivi.Saisine" defn="{input_attrs: {multiple: true}, label: 'Etat de la saisine'}" />
+      <af-field name="suivi.Devis" defn="{input_attrs: {multiple: true}, label: 'Etat du devis'}" />
+    </div>
+    <div class="af-container">
+      <af-field name="suivi.Convention" defn="{input_attrs: {multiple: true}, label: 'Etat de la convention'}" />
+      <af-field name="suivi.CESP" defn="{input_attrs: {multiple: true}, label: 'Etat de l\'avis du CESP'}" />
+    </div>
+  </div>
+  <crm-search-display-table search-name="test_saisines" display-name="Saisines_Table_1"></crm-search-display-table>
+</div>
