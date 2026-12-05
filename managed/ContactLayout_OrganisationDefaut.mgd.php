@@ -17,8 +17,8 @@ return [
           [
             [
               [
-                'name' => 'core.Address',
                 'title' => E::ts('Adresse'),
+                'name' => 'core.Address',
               ],
             ],
             [],
@@ -80,6 +80,14 @@ return [
           [
             'id' => 'custom_17',
             'is_active' => TRUE,
+          ],
+          [
+            'id' => 'custom_24',
+            'is_active' => FALSE,
+          ],
+          [
+            'id' => 'sites_exploites',
+            'is_active' => FALSE,
           ],
         ],
         'settings' => [

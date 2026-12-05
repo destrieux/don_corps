@@ -1,81 +1,71 @@
 <?php
-// Civi/DonCorps/Contacts/ImportCDC.php
-namespace Civi\DonCorps\Contacts; //Le nom complet de la classe est \Civi\DonCorps\Contacts\ImportCDC.php, 
-                                 //et il correspond au fichier Civi/DonCorps/Contacts/ImportCDC.php.
+// Civi/DonCorps/Contacts/Stats.php
+namespace Civi\DonCorps\Contacts;
+
 use DateTimeImmutable;
 use CRM_Core_Config;
 
-class Stats {        // Nom de la classe
-  /**
-   * Importe les CDC, leurs adresses, telephone et mail à partir de fichiers situés dans managed/
-   * Invoquée à l'installation et à la mise à jour en cas de modification de ces coordonnées
-   * @return bool TRUE si les contacts ont été crées ou mis à jour avec succes 
-   */
+/**
+ * Statistiques des donateurs : une ligne par donateur
+ * (id;centre_inscription;annee_inscription;annee_naissance;age_a_inscription;genre;annee_deces;ann_annulation;devenir).
+ *
+ * - lignes() : renvoie les données sans rien afficher (utilisée par la page de prévision) ;
+ * - Stats()  : comme avant, affiche la progression et écrit ConfigAndLog/stats2.csv.
+ */
+class Stats {
 
+  const COLONNES = ['id', 'centre_inscription', 'annee_inscription', 'annee_naissance', 'age_a_inscription', 'genre', 'annee_deces', 'ann_annulation', 'devenir'];
 
-  private static function AnnInscr(string $centre, string|null $DonNunDon, string $DonCentre){
-    if ($DonCentre <> $centre){
+  private static function AnnInscr(string $centre, ?string $DonNunDon, ?string $DonCentre) {
+    if ($DonCentre <> $centre) {
       return 'NA';
     }
-
-    $pos = strpos($DonNunDon, '#');
-
-    if($pos){
+    $pos = strpos((string) $DonNunDon, '#');
+    if ($pos) {
       $pos++;
-      return substr($DonNunDon, $pos,4);  
+      return substr($DonNunDon, $pos, 4);
     }
-
-      return 'NA';
-  }
-
-  private static function GetAnn(string|null $DonAnn, string|null $DonDate, string|null $DonNum){
-    if($DonAnn){
-      return $DonAnn;
-    }
-
-    if($DonDate){
-      return (new DateTimeImmutable($DonDate))->format('Y');
-    }
-
-    if ($DonNum){
-      try {
-        $pos = strpos($DonNum, '#');
-        $pos++;
-        return substr($DonNum, $pos,4);  
-
-        }catch (\Throwable $e) {
-        return 'NA';
-        } 
-    }
-
     return 'NA';
   }
 
-  private static function Devenir(string|null $DCAnn, bool $estDCD, string|null $DCNum, string|null $ann_annul){
-    if ($DCNum){
-      return 'Recu au labo';
+  private static function GetAnn(?string $DonAnn, ?string $DonDate, ?string $DonNum) {
+    if ($DonAnn) {
+      return $DonAnn;
     }
-    if ($DCAnn && $DCAnn<>'NA'){ // sans num de DC et avec année de DC connu et non nulle 
-      return 'Decede non recu';
+    if ($DonDate) {
+      return (new DateTimeImmutable($DonDate))->format('Y');
     }
-    if ($estDCD){ // sans num de DC, sans année de DC connu, noté DCD
-      return 'Decede non recu';
+    if ($DonNum) {
+      $pos = strpos($DonNum, '#');
+      if ($pos === FALSE) {
+        return 'NA';
+      }
+      return substr($DonNum, $pos + 1, 4);
     }
-    if ($ann_annul <> 'NA' && $ann_annul <> NULL){
-      return 'Annule';
-    }
-    return "Presume vivant";
+    return 'NA';
   }
 
-  public static function Stats(int $begin_inscriptions, int $end, string $centre, int $age_limit): bool { 
+  private static function Devenir(?string $DCAnn, bool $estDCD, ?string $DCNum, ?string $ann_annul) {
+    if ($DCNum) {
+      return 'Recu au labo';
+    }
+    if ($DCAnn && $DCAnn <> 'NA') { // sans num de DC et avec année de DC connue et non nulle
+      return 'Decede non recu';
+    }
+    if ($estDCD) { // sans num de DC, sans année de DC connue, noté DCD
+      return 'Decede non recu';
+    }
+    if ($ann_annul <> 'NA' && $ann_annul <> NULL) {
+      return 'Annule';
+    }
+    return 'Presume vivant';
+  }
 
-    echo "Prépare stats pour le centre ".$centre." depuis ".$begin_inscriptions.", jusqu'à ".$end.PHP_EOL;
-
-    ## ligne entetes
-    $row = 'id;centre_inscription;annee_inscription;annee_naissance;age_a_inscription;genre;annee_deces;ann_annulation;devenir';
-    $table[]=$row;
-
-    # on récupere les donneurs 
+  /**
+   * Données des donateurs, sans affichage.
+   * @return array liste de tableaux associatifs (clés = self::COLONNES ; 'NA' si inconnu)
+   */
+  public static function lignes(int $begin_inscriptions, int $end, string $centre, int $age_limit): array {
     $contacts = civicrm_api4('Contact', 'get', [
       'select' => [
         'id',
@@ -92,110 +82,78 @@ class Stats {        // Nom de la classe
         'Annulation.N_annulation',
       ],
       'where' => [
-        ['contact_sub_type', '=', 'Donateur'],
+        ['contact_sub_type', 'CONTAINS', 'Donateur'],
       ],
-      //'limit' => 100,
       'checkPermissions' => FALSE,
     ]);
 
-    foreach($contacts as $contact){
-      echo '.';
-      ## id et centre de don
-      $row = $contact['id'].';'.$contact['Promesse_de_don.Centre_de_don:name'].';';
+    $table = [];
+    foreach ($contacts as $contact) {
+      $annee_inscr = self::AnnInscr($centre, $contact['Promesse_de_don.N_de_don'], $contact['Promesse_de_don.Centre_de_don:name']);
+      $annee_naiss = self::GetAnn($contact['Compl_m_nt_tat_civil.Ann_e_naissance'], $contact['birth_date'], NULL);
 
-      ## année inscription
-      $annee_inscr=self::AnnInscr($centre, $contact['Promesse_de_don.N_de_don'], $contact['Promesse_de_don.Centre_de_don:name']);
-      $row = $row.$annee_inscr.';';
-
-      ## année naissance
-      $annee_naiss=self::GetAnn($contact['Compl_m_nt_tat_civil.Ann_e_naissance'],$contact['birth_date'], NULL);
-      $row = $row.$annee_naiss.';';
-
-      ## age à l'inscription
-      if ($annee_inscr <> 'NA' && $annee_naiss <> 'NA'){
-        $age_a_inscription = (int)$annee_inscr - (int)$annee_naiss;
-      } else {
+      if ($annee_inscr <> 'NA' && $annee_naiss <> 'NA') {
+        $age_a_inscription = (int) $annee_inscr - (int) $annee_naiss;
+        if ($age_a_inscription < 18) {
+          continue;
+        }
+      }
+      else {
         $age_a_inscription = 'NA';
       }
-      
-      if ($age_a_inscription<18){
-        continue;
+
+      $annee_DC = self::GetAnn($contact['Compl_m_nt_tat_civil.Ann_e_de_d_c_s_auto_'], $contact['deceased_date'], $contact['Prise_en_charge_au_d_c_s.N_de_d_c_s']);
+
+      $pos = strpos((string) $contact['Annulation.N_annulation'], '#');
+      $ann_annul = $pos ? substr($contact['Annulation.N_annulation'], $pos + 1, 4) : 'NA';
+
+      $devenir = self::Devenir($annee_DC, (bool) $contact['is_deceased'], $contact['Prise_en_charge_au_d_c_s.N_de_d_c_s'], $contact['Annulation.N_annulation']);
+      if ($devenir == 'Presume vivant' && $annee_naiss <> 'NA' && ((int) $end - (int) $annee_naiss) > $age_limit) {
+        $devenir = 'Presume DCD';
       }
 
-      $row = $row.$age_a_inscription.';';
-
-      ## genre
-      if ($contact['gender_id:name']){
-        $gender=$contact['gender_id:name'];
-      }else{
-        $gender='NA';
-      }
-      $row = $row.$gender.';';
-
-      ## année de décès
-      $annee_DC=self::GetAnn($contact['Compl_m_nt_tat_civil.Ann_e_de_d_c_s_auto_'],$contact['deceased_date'], $contact['Prise_en_charge_au_d_c_s.N_de_d_c_s']);
-      $row = $row.$annee_DC.';';
-
-      ## année annulation
-      $pos = strpos($contact['Annulation.N_annulation'], '#');
-      if($pos){
-        $pos++;
-        $ann_annul= substr($contact['Annulation.N_annulation'], $pos,4);  
-      }else{
-        $ann_annul= 'NA';  
-      }
-      $row = $row.$ann_annul.';';
-
-      ## devenir
-      $devenir = self::Devenir($annee_DC, $contact['is_deceased'], $contact['Prise_en_charge_au_d_c_s.N_de_d_c_s'],$contact['Annulation.N_annulation']);
-
-      if ($annee_naiss<>'NA'){
-        $age_end = (int)$end-(int)$annee_naiss;
-
-      }
-
-      if (($devenir == "Presume vivant") && ($age_end>$age_limit)){
-        $devenir = "Presume DCD";
-      }
-      $row = $row.$devenir;
-
-      $table[]=$row;
+      $table[] = [
+        'id' => $contact['id'],
+        'centre_inscription' => $contact['Promesse_de_don.Centre_de_don:name'],
+        'annee_inscription' => $annee_inscr,
+        'annee_naissance' => $annee_naiss,
+        'age_a_inscription' => $age_a_inscription,
+        'genre' => $contact['gender_id:name'] ?: 'NA',
+        'annee_deces' => $annee_DC,
+        'ann_annulation' => $ann_annul,
+        'devenir' => $devenir,
+      ];
     }
-
-  print_r($table);
-
-
-define("CSVFILE", CRM_Core_Config::singleton()->configAndLogDir."/stats2.csv"); // définition du ficher de log dans wp-content/uploads/civicrm/ConfigAndLogs
-
-if (is_writable(CSVFILE)) {  // le ficher log existe 
-      if (!$fp = fopen(CSVFILE, 'a')) {
-          echo "Impossible d'ouvrir le fichier (".CSVFILE.")"."\n";
-          exit;
-      }
-
-  } else {  // le fichier log n'existe pas  ; le créer
-      $fp = fopen(CSVFILE, 'c+b');
-      echo "Création nouveau log : ".CSVFILE."\n";
-      fclose($fp);
+    return $table;
   }
 
+  /**
+   * Comme avant : affiche la progression et écrit le fichier stats2.csv
+   * dans wp-content/uploads/civicrm/ConfigAndLog.
+   * @return bool TRUE si le fichier a été écrit
+   */
+  public static function Stats(int $begin_inscriptions, int $end, string $centre, int $age_limit): bool {
+    echo "Prépare stats pour le centre " . $centre . " depuis " . $begin_inscriptions . ", jusqu'à " . $end . PHP_EOL;
 
-  // change le propriétaire et le groupe du fichier de log identique au repertoire de log principal
-  // dans le cas contraire, les menus ne s'affichent pas 
-  $own= fileowner(CRM_Core_Config::singleton()->configAndLogDir);
-  $grp= filegroup(CRM_Core_Config::singleton()->configAndLogDir);
-  chown(CSVFILE, $own);
-  chgrp(CSVFILE, $grp);
+    $dir = CRM_Core_Config::singleton()->configAndLogDir;
+    $csvFile = $dir . '/stats2.csv';
 
-  $fp=fopen(CSVFILE, 'w'); // ouvre le fichier de log w pour le vidr à l'ouverture
+    $fp = fopen($csvFile, 'w');
+    if (!$fp) {
+      echo "Impossible d'ouvrir le fichier (" . $csvFile . ")\n";
+      return FALSE;
+    }
+    // même propriétaire et groupe que le répertoire de log principal (sinon les menus ne s'affichent pas)
+    @chown($csvFile, fileowner($dir));
+    @chgrp($csvFile, filegroup($dir));
 
-  foreach ($table as $row){
-    fwrite($fp, $row.PHP_EOL);
+    fwrite($fp, implode(';', self::COLONNES) . PHP_EOL);
+    foreach (self::lignes($begin_inscriptions, $end, $centre, $age_limit) as $l) {
+      fwrite($fp, implode(';', $l) . PHP_EOL);
+    }
+    fclose($fp);
+    echo "Fichier ecrit : " . $csvFile . "\n";
+    return TRUE;
   }
 
-  fclose($fp); 
-  echo "Fichier ecrit : ".CSVFILE."\n";
-
-  return TRUE;
-    }
 }

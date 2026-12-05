@@ -116,4 +116,23 @@ return [
       'match' => ['name', 'domain_id'],
     ],
   ],
+  [
+    'name' => 'Navigation_Pi_ces_anatomiquesDDC_Navigation_Tableau_de_bord_des_sites_exploit_s',
+    'entity' => 'Navigation',
+    'cleanup' => 'unused',
+    'update' => 'unmodified',
+    'params' => [
+      'version' => 4,
+      'values' => [
+        'label' => E::ts('Tableau de bord des sites exploités'),
+        'name' => 'Tableau de bord des sites exploités',
+        'url' => 'civicrm/exploitation',
+        'icon' => 'crm-i fa-bone',
+        'permission' => ['access CiviCRM'],
+        'permission_operator' => 'AND',
+        'parent_id.name' => 'Pièces anatomiquesDDC',
+      ],
+      'match' => ['name', 'domain_id'],
+    ],
+  ],
 ];

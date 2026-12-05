@@ -18,26 +18,26 @@ return [
           [
             [
               [
-                'name' => 'custom.animal',
                 'title' => E::ts('animal'),
                 'collapsible' => FALSE,
                 'collapsed' => FALSE,
+                'name' => 'custom.animal',
                 'showTitle' => FALSE,
               ],
             ],
             [
               [
-                'name' => 'profile.D_mographie_animal',
                 'title' => E::ts('Démographie animal'),
                 'collapsible' => FALSE,
+                'name' => 'profile.D_mographie_animal',
                 'collapsed' => FALSE,
                 'showTitle' => FALSE,
               ],
               [
-                'name' => 'custom.champs_caches',
                 'title' => E::ts('champs caches'),
                 'collapsible' => FALSE,
                 'collapsed' => FALSE,
+                'name' => 'custom.champs_caches',
                 'showTitle' => FALSE,
               ],
             ],
@@ -102,6 +102,14 @@ return [
           [
             'id' => 'custom_17',
             'is_active' => TRUE,
+          ],
+          [
+            'id' => 'custom_24',
+            'is_active' => FALSE,
+          ],
+          [
+            'id' => 'sites_exploites',
+            'is_active' => FALSE,
           ],
         ],
         'settings' => [

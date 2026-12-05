@@ -18,22 +18,22 @@ return [
           [
             [
               [
-                'name' => 'core.Address',
                 'title' => E::ts('Adresse'),
+                'name' => 'core.Address',
                 'collapsible' => FALSE,
                 'collapsed' => FALSE,
                 'showTitle' => TRUE,
               ],
               [
-                'name' => 'core.Email',
                 'title' => E::ts('Courriel'),
+                'name' => 'core.Email',
                 'collapsible' => FALSE,
                 'collapsed' => FALSE,
                 'showTitle' => TRUE,
               ],
               [
-                'name' => 'core.Phone',
                 'title' => E::ts('Téléphone'),
+                'name' => 'core.Phone',
                 'collapsible' => FALSE,
                 'collapsed' => FALSE,
                 'showTitle' => TRUE,
@@ -100,6 +100,14 @@ return [
           [
             'id' => 'custom_17',
             'is_active' => TRUE,
+          ],
+          [
+            'id' => 'custom_24',
+            'is_active' => FALSE,
+          ],
+          [
+            'id' => 'sites_exploites',
+            'is_active' => FALSE,
           ],
         ],
         'settings' => [
