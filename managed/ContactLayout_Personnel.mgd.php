@@ -12,48 +12,47 @@ return [
       'values' => [
         'label' => E::ts('Personnel'),
         'contact_type' => 'Individual',
-        'contact_sub_type' => ['Personnel'],
         'weight' => 4,
         'blocks' => [
           [
             [
               [
-                'name' => 'profile.Type_de_contact_23',
                 'title' => E::ts('Type de contact'),
                 'collapsible' => FALSE,
+                'name' => 'profile.Type_de_contact_23',
                 'collapsed' => FALSE,
                 'showTitle' => FALSE,
               ],
               [
-                'name' => 'profile.Employeur',
                 'title' => E::ts('Employeur'),
                 'collapsible' => FALSE,
+                'name' => 'profile.Employeur',
                 'collapsed' => FALSE,
                 'showTitle' => FALSE,
               ],
               [
-                'name' => 'custom.infos_personnel',
                 'title' => E::ts('Informations Personnel'),
                 'collapsible' => FALSE,
                 'collapsed' => FALSE,
+                'name' => 'custom.infos_personnel',
                 'showTitle' => FALSE,
               ],
             ],
             [
               [
-                'name' => 'core.Address',
                 'title' => E::ts('Adresse'),
+                'name' => 'core.Address',
                 'collapsible' => FALSE,
                 'collapsed' => FALSE,
                 'showTitle' => TRUE,
               ],
               [
-                'name' => 'core.Email',
                 'title' => E::ts('Courriel'),
+                'name' => 'core.Email',
               ],
               [
-                'name' => 'core.Phone',
                 'title' => E::ts('Téléphone'),
+                'name' => 'core.Phone',
               ],
             ],
           ],
@@ -112,11 +111,19 @@ return [
           ],
           [
             'id' => 'custom_15',
-            'is_active' => TRUE,
+            'is_active' => FALSE,
           ],
           [
             'id' => 'custom_17',
-            'is_active' => TRUE,
+            'is_active' => FALSE,
+          ],
+          [
+            'id' => 'custom_24',
+            'is_active' => FALSE,
+          ],
+          [
+            'id' => 'sites_exploites',
+            'is_active' => FALSE,
           ],
         ],
         'settings' => [

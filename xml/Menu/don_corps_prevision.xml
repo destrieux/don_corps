@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<menu>
+  <item>
+    <path>civicrm/don-corps/prevision</path>
+    <page_callback>CRM_DonCorps_Page_Prevision</page_callback>
+    <title>Prévision des dons du corps</title>
+    <access_arguments>access CiviCRM</access_arguments>
+  </item>
+</menu>

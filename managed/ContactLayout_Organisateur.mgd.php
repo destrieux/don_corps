@@ -12,33 +12,96 @@ return [
       'values' => [
         'label' => E::ts('Organisateur'),
         'contact_type' => 'Individual',
-        'contact_sub_type' => [
-          'Intervenant_ext_rieur',
-        ],
         'weight' => 6,
         'blocks' => [
           [
             [
               [
-                'name' => 'profile.Organisateur',
                 'title' => E::ts('Organisateur'),
                 'collapsible' => TRUE,
+                'name' => 'profile.Organisateur',
               ],
             ],
             [
               [
-                'name' => 'core.Address',
                 'title' => E::ts('Adresse'),
+                'name' => 'core.Address',
               ],
               [
-                'name' => 'core.Phone',
                 'title' => E::ts('Téléphone'),
+                'name' => 'core.Phone',
               ],
               [
-                'name' => 'core.Email',
                 'title' => E::ts('Courriel'),
+                'name' => 'core.Email',
               ],
             ],
+          ],
+        ],
+        'tabs' => [
+          [
+            'id' => 'summary',
+            'is_active' => TRUE,
+          ],
+          [
+            'id' => 'contact_documents',
+            'is_active' => TRUE,
+          ],
+          [
+            'id' => 'contribute',
+            'is_active' => TRUE,
+          ],
+          [
+            'id' => 'participant',
+            'is_active' => TRUE,
+          ],
+          [
+            'id' => 'mailing',
+            'is_active' => TRUE,
+          ],
+          [
+            'id' => 'activity',
+            'is_active' => TRUE,
+          ],
+          [
+            'id' => 'rel',
+            'is_active' => TRUE,
+          ],
+          [
+            'id' => 'group',
+            'is_active' => TRUE,
+          ],
+          [
+            'id' => 'note',
+            'is_active' => TRUE,
+          ],
+          [
+            'id' => 'tag',
+            'is_active' => TRUE,
+          ],
+          [
+            'id' => 'custom_4',
+            'is_active' => FALSE,
+          ],
+          [
+            'id' => 'custom_15',
+            'is_active' => FALSE,
+          ],
+          [
+            'id' => 'custom_24',
+            'is_active' => FALSE,
+          ],
+          [
+            'id' => 'sites_exploites',
+            'is_active' => FALSE,
+          ],
+          [
+            'id' => 'custom_17',
+            'is_active' => FALSE,
+          ],
+          [
+            'id' => 'log',
+            'is_active' => TRUE,
           ],
         ],
         'settings' => [

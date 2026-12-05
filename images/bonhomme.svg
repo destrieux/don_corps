@@ -1,0 +1,193 @@
+<svg width="250" viewBox="0 0 200 620" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .z { fill:none; stroke:#999; stroke-width:4; stroke-linecap:round; stroke-linejoin:round; }
+    .actif, .actif .z { stroke:#d9534f; stroke-width:6; }
+
+    /* Détails fins de la face */
+    .trait { stroke-width:2.5; }
+    .oeil  { fill:#999; stroke-width:1; }
+    .actif .trait { stroke-width:3.5; }
+    .actif .oeil  { fill:#d9534f; stroke-width:1.5; }
+
+    /* ===== États des zones ===== */
+    /* Exploité : rouge */
+    .exploitee, .exploitee .z { stroke:#d9534f; stroke-width:6; }
+    .exploitee .oeil, .oeil.exploitee { fill:#d9534f; stroke-width:3; }
+    #crane.exploitee .z, #cou.exploitee .z, #thorax.exploitee, #abdomen_pelvis.exploitee, #dos.exploitee
+      { fill:#d9534f; fill-opacity:.2; }
+
+    /* Réservé : orange */
+    .reserve, .reserve .z { stroke:#f0ad4e; stroke-width:6; }
+    .reserve .oeil, .oeil.reserve { fill:#f0ad4e; stroke-width:3; }
+    #crane.reserve .z, #cou.reserve .z, #thorax.reserve, #abdomen_pelvis.reserve, #dos.reserve
+      { fill:#f0ad4e; fill-opacity:.2; }
+
+    .exploitee .trait, .reserve .trait { stroke-width:3.5; }
+
+    /* Inexploitable : gris très clair (remplacer par display:none pour la masquer) */
+    .non_exploitable, .non_exploitable .z { stroke:#e6e6e6; }
+    .non_exploitable .oeil, .oeil.non_exploitable { fill:#e6e6e6; }
+
+  </style>
+
+  <!-- ================= VUE DE FACE (en haut) ======== -->
+  <!-- Latéralité : côté du PATIENT. Face : _d à gauche de l'écran ; dos : _d à droite de l'écran -->
+
+  <!-- Tête -->
+  <g id="tete">
+
+    <!-- Crâne : tiers supérieur (face) + face dorsale de la tête (vue de dos) -->
+    <g id="crane">
+      <path   class="z" d="M81.3 21 A20 20 0 0 1 118.7 21 Z"/>
+      <circle transform="translate(-200,310)" class="z" cx="300" cy="28" r="20"/>
+    </g>
+
+    <!-- Face : 2/3 inférieurs de la tête + nez, bouche -->
+    <g id="face">
+      <path   class="z" d="M81.3 21 A20 20 0 1 0 118.7 21"/>           <!-- 2/3 inférieurs du contour -->
+      <path   class="z trait" d="M100 29 L98 35 L101 35"/>           <!-- nez -->
+      <path   class="z trait" d="M94 40 Q100 44 106 40"/>            <!-- bouche -->
+    </g>
+
+    <!-- Yeux (côté du patient : œil droit à gauche de l'écran) -->
+    <circle id="oeil_d" class="z oeil" cx="93"  cy="28" r="2"/>
+    <circle id="oeil_g" class="z oeil" cx="107" cy="28" r="2"/>
+
+    <!-- Os pétreux : schématisés par les oreilles -->
+    <path id="os_petreux_d" class="z" d="M80 24 Q75 23 75 28 Q75 34 80 33"/>
+    <path id="os_petreux_g" class="z" d="M120 24 Q125 23 125 28 Q125 34 120 33"/>
+  </g>
+
+  <!-- Cou -->
+  <g id="cou">
+    <rect class="z" x="93" y="48" width="14" height="12" rx="3"/>   <!-- face antérieure -->
+    <rect transform="translate(-200,310)" class="z" x="293" y="48" width="14" height="12" rx="3"/>   <!-- face postérieure -->
+  </g>
+
+  <!-- Liaisons épaules -->
+  <line class="z" x1="60"  y1="68" x2="75"  y2="68"/>
+  <line class="z" x1="125" y1="68" x2="140" y2="68"/>
+
+  <!-- Tronc -->
+  <g id="tronc">
+    <rect id="thorax"         class="z" x="75" y="60"  width="50" height="52" rx="10"/>
+    <rect id="abdomen_pelvis" class="z" x="78" y="112" width="44" height="53" rx="10"/>
+  </g>
+
+  <!-- Membre supérieur droit -->
+  <g id="membre_sup_d">
+    <g id="epaule_d">
+      <circle class="z" cx="60" cy="68" r="7"/>   <!-- face antérieure -->
+      <circle transform="translate(-200,310)" class="z" cx="340" cy="68" r="7"/>   <!-- face postérieure -->
+    </g>
+    <g id="bras_d">
+      <line class="z" x1="60" y1="68" x2="45" y2="110"/>   <!-- face antérieure -->
+      <line transform="translate(-200,310)" class="z" x1="340" y1="68" x2="355" y2="110"/>   <!-- face postérieure -->
+    </g>
+    <g id="coude_d">
+      <circle class="z" cx="45" cy="110" r="6"/>   <!-- face antérieure -->
+      <circle transform="translate(-200,310)" class="z" cx="355" cy="110" r="6"/>   <!-- face postérieure -->
+    </g>
+    <g id="avantbras_d">
+      <line class="z" x1="45" y1="110" x2="36" y2="153"/>   <!-- face antérieure -->
+      <line transform="translate(-200,310)" class="z" x1="355" y1="110" x2="364" y2="153"/>   <!-- face postérieure -->
+    </g>
+    <g id="main_poignet_d">
+      <circle  class="z" cx="36" cy="155" r="3"/>
+      <ellipse class="z" cx="33" cy="169" rx="6" ry="10"/>
+      <circle transform="translate(-200,310)"  class="z" cx="364" cy="155" r="3"/>   <!-- face postérieure -->
+      <ellipse transform="translate(-200,310)" class="z" cx="367" cy="169" rx="6" ry="10"/>   <!-- face postérieure -->
+    </g>
+  </g>
+
+  <!-- Membre supérieur gauche -->
+  <g id="membre_sup_g">
+    <g id="epaule_g">
+      <circle class="z" cx="140" cy="68" r="7"/>   <!-- face antérieure -->
+      <circle transform="translate(-200,310)" class="z" cx="260" cy="68" r="7"/>   <!-- face postérieure -->
+    </g>
+    <g id="bras_g">
+      <line class="z" x1="140" y1="68" x2="155" y2="110"/>   <!-- face antérieure -->
+      <line transform="translate(-200,310)" class="z" x1="260" y1="68" x2="245" y2="110"/>   <!-- face postérieure -->
+    </g>
+    <g id="coude_g">
+      <circle class="z" cx="155" cy="110" r="6"/>   <!-- face antérieure -->
+      <circle transform="translate(-200,310)" class="z" cx="245" cy="110" r="6"/>   <!-- face postérieure -->
+    </g>
+    <g id="avantbras_g">
+      <line class="z" x1="155" y1="110" x2="164" y2="153"/>   <!-- face antérieure -->
+      <line transform="translate(-200,310)" class="z" x1="245" y1="110" x2="236" y2="153"/>   <!-- face postérieure -->
+    </g>
+    <g id="main_poignet_g">
+      <circle  class="z" cx="164" cy="155" r="3"/>
+      <ellipse class="z" cx="167" cy="169" rx="6" ry="10"/>
+      <circle transform="translate(-200,310)"  class="z" cx="236" cy="155" r="3"/>   <!-- face postérieure -->
+      <ellipse transform="translate(-200,310)" class="z" cx="233" cy="169" rx="6" ry="10"/>   <!-- face postérieure -->
+    </g>
+  </g>
+
+  <!-- Membre inférieur droit -->
+  <g id="membre_inf_d">
+    <g id="hanche_d">
+      <circle class="z" cx="84" cy="165" r="7"/>   <!-- face antérieure -->
+      <circle transform="translate(-200,310)" class="z" cx="316" cy="165" r="7"/>   <!-- face postérieure -->
+    </g>
+    <g id="cuisse_d">
+      <line class="z" x1="84" y1="165" x2="74" y2="228"/>   <!-- face antérieure -->
+      <line transform="translate(-200,310)" class="z" x1="316" y1="165" x2="326" y2="228"/>   <!-- face postérieure -->
+    </g>
+    <g id="genou_d">
+      <circle class="z" cx="74" cy="228" r="6"/>   <!-- face antérieure -->
+      <circle transform="translate(-200,310)" class="z" cx="326" cy="228" r="6"/>   <!-- face postérieure -->
+    </g>
+    <g id="jambe_d">
+      <line class="z" x1="74" y1="228" x2="68" y2="288"/>   <!-- face antérieure -->
+      <line transform="translate(-200,310)" class="z" x1="326" y1="228" x2="332" y2="288"/>   <!-- face postérieure -->
+    </g>
+    <g id="pied_cheville_d">
+      <circle class="z" cx="68" cy="292" r="4"/>   <!-- face antérieure -->
+      <circle transform="translate(-200,310)" class="z" cx="332" cy="292" r="4"/>   <!-- face postérieure -->
+      <line class="z" x1="66" y1="299" x2="48" y2="299"/>   <!-- face antérieure -->
+      <line transform="translate(-200,310)" class="z" x1="334" y1="299" x2="352" y2="299"/>   <!-- face postérieure -->
+    </g>
+  </g>
+
+  <!-- Membre inférieur gauche -->
+  <g id="membre_inf_g">
+    <g id="hanche_g">
+      <circle class="z" cx="116" cy="165" r="7"/>   <!-- face antérieure -->
+      <circle transform="translate(-200,310)" class="z" cx="284" cy="165" r="7"/>   <!-- face postérieure -->
+    </g>
+    <g id="cuisse_g">
+      <line class="z" x1="116" y1="165" x2="126" y2="228"/>   <!-- face antérieure -->
+      <line transform="translate(-200,310)" class="z" x1="284" y1="165" x2="274" y2="228"/>   <!-- face postérieure -->
+    </g>
+    <g id="genou_g">
+      <circle class="z" cx="126" cy="228" r="6"/>   <!-- face antérieure -->
+      <circle transform="translate(-200,310)" class="z" cx="274" cy="228" r="6"/>   <!-- face postérieure -->
+    </g>
+    <g id="jambe_g">
+      <line class="z" x1="126" y1="228" x2="132" y2="288"/>   <!-- face antérieure -->
+      <line transform="translate(-200,310)" class="z" x1="274" y1="228" x2="268" y2="288"/>   <!-- face postérieure -->
+    </g>
+    <g id="pied_cheville_g">
+      <circle class="z" cx="132" cy="292" r="4"/>   <!-- face antérieure -->
+      <circle transform="translate(-200,310)" class="z" cx="268" cy="292" r="4"/>   <!-- face postérieure -->
+      <line class="z" x1="134" y1="299" x2="152" y2="299"/>   <!-- face antérieure -->
+      <line transform="translate(-200,310)" class="z" x1="266" y1="299" x2="248" y2="299"/>   <!-- face postérieure -->
+    </g>
+  </g>
+
+
+  <!-- ================= VUE DE DOS (en bas) ======== -->
+  <g transform="translate(0,310)">
+    <!-- tête, cou et membres vus de dos : inclus dans les groupes de zones (crane, cou, membres) -->
+    <path   class="z" d="M80 24 Q75 23 75 28 Q75 34 80 33"/>
+    <path   class="z" d="M120 24 Q125 23 125 28 Q125 34 120 33"/>
+    <line   class="z" x1="60"  y1="68"  x2="75"  y2="68"/>
+    <line   class="z" x1="125" y1="68"  x2="140" y2="68"/>
+
+    <rect id="dos" class="z" x="75" y="60" width="50" height="105" rx="10"/>
+
+  </g>
+</svg>

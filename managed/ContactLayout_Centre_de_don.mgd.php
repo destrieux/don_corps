@@ -12,35 +12,34 @@ return [
       'values' => [
         'label' => E::ts('Centre de don'),
         'contact_type' => 'Organization',
-        'contact_sub_type' => ['CDC', 'Emprunteur'],
         'weight' => 8,
         'blocks' => [
           [
             [
               [
-                'name' => 'custom.CDC_admin',
                 'title' => E::ts('CDC admin'),
                 'collapsible' => FALSE,
                 'collapsed' => FALSE,
+                'name' => 'custom.CDC_admin',
                 'showTitle' => FALSE,
               ],
               [
-                'name' => 'core.Address',
                 'title' => E::ts('Adresse'),
+                'name' => 'core.Address',
                 'collapsible' => FALSE,
                 'collapsed' => FALSE,
                 'showTitle' => TRUE,
               ],
               [
-                'name' => 'core.Email',
                 'title' => E::ts('Courriel'),
+                'name' => 'core.Email',
                 'collapsible' => FALSE,
                 'collapsed' => FALSE,
                 'showTitle' => TRUE,
               ],
               [
-                'name' => 'core.Phone',
                 'title' => E::ts('Téléphone'),
+                'name' => 'core.Phone',
                 'collapsible' => FALSE,
                 'collapsed' => FALSE,
                 'showTitle' => TRUE,
@@ -107,6 +106,14 @@ return [
           [
             'id' => 'custom_17',
             'is_active' => TRUE,
+          ],
+          [
+            'id' => 'custom_24',
+            'is_active' => FALSE,
+          ],
+          [
+            'id' => 'sites_exploites',
+            'is_active' => FALSE,
           ],
         ],
         'settings' => [

@@ -44,6 +44,14 @@ use Civi\DonCorps\Install\Dedupe;               ## installation des règles de d
 ### Flux iCalendar : interception WordPress (template_redirect) 
   \Civi\DonCorps\ICal\Calendar::register();
 
+### Dessin du bonhomme des sites exploités
+  function don_corps_civicrm_coreResourceList(&$list, $region) {
+  if ($region === 'html-header') {
+    Civi::resources()->addScriptFile('don_corps', 'js/schema-corps.js', 1010, 'html-header');
+  }
+}
+
+
 ### Implements hook_civicrm_permission construit la liste de toutes les permissions du site. 
   # Il est déclenché notamment :
   #   - quand vous ouvrez la page Administrer → Utilisateurs et permissions → Contrôle d’accès WordPress (la liste des permissions) ;
