@@ -1,7 +1,20 @@
 [
     {
         "role": "editor",
-        "caps": []
+        "caps": [
+            "access_all_custom_data",
+            "access_civimail_subscribe_unsubscribe_pages",
+            "access_uploaded_files",
+            "make_online_contributions",
+            "profile_create",
+            "profile_edit",
+            "profile_view",
+            "register_for_events",
+            "sign_civicrm_petition",
+            "view_event_info",
+            "view_my_invoices",
+            "view_public_civimail_content"
+        ]
     },
     {
         "role": "author",
@@ -103,10 +116,36 @@
     },
     {
         "role": "subscriber",
-        "caps": []
+        "caps": [
+            "access_all_custom_data",
+            "access_civimail_subscribe_unsubscribe_pages",
+            "access_uploaded_files",
+            "make_online_contributions",
+            "profile_create",
+            "profile_edit",
+            "profile_view",
+            "register_for_events",
+            "sign_civicrm_petition",
+            "view_event_info",
+            "view_my_invoices",
+            "view_public_civimail_content"
+        ]
     },
     {
         "role": "anonymous_user",
-        "caps": []
+        "caps": [
+            "access_all_custom_data",
+            "access_civimail_subscribe_unsubscribe_pages",
+            "access_uploaded_files",
+            "make_online_contributions",
+            "profile_create",
+            "profile_edit",
+            "profile_view",
+            "register_for_events",
+            "sign_civicrm_petition",
+            "view_event_info",
+            "view_my_invoices",
+            "view_public_civimail_content"
+        ]
     }
 ]

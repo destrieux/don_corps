@@ -6,7 +6,7 @@ return [
     'name' => 'SavedSearch_test_saisines',
     'entity' => 'SavedSearch',
     'cleanup' => 'unused',
-    'update' => 'always',
+    'update' => 'unmodified',
     'params' => [
       'version' => 4,
       'values' => [
@@ -52,7 +52,7 @@ return [
     'name' => 'SavedSearch_test_saisines_SearchDisplay_Saisines_Autocomplete_1',
     'entity' => 'SearchDisplay',
     'cleanup' => 'unused',
-    'update' => 'always',
+    'update' => 'unmodified',
     'params' => [
       'version' => 4,
       'values' => [
@@ -60,7 +60,6 @@ return [
         'label' => E::ts('Saisines Autocomplete 1'),
         'saved_search_id.name' => 'test_saisines',
         'type' => 'autocomplete',
-        'is_autocomplete_default' => TRUE,
         'settings' => [
           'sort' => [],
           'columns' => [
@@ -99,7 +98,7 @@ return [
     'name' => 'SavedSearch_test_saisines_SearchDisplay_Saisines_Table_1',
     'entity' => 'SearchDisplay',
     'cleanup' => 'unused',
-    'update' => 'always',
+    'update' => 'unmodified',
     'params' => [
       'version' => 4,
       'values' => [

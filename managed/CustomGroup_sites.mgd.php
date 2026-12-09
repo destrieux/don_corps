@@ -13,7 +13,9 @@ return [
         'name' => 'sites',
         'title' => E::ts('sites'),
         'extends' => 'Individual',
-        'extends_entity_column_value' => ['Donateur'],
+        'extends_entity_column_value:name' => [
+        'Donateur',
+      ],
         'style' => 'Tab with table',
         'weight' => 24,
         'is_multiple' => TRUE,

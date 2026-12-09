@@ -8,6 +8,9 @@
     &nbsp;<label>à partir de
       <input type="number" name="debut_cible" value="{$options.debut_cible|default:''}" placeholder="{$defautDebutCible}" style="width:6em">
     </label>
+    &nbsp;<label title="Nombre d'années complètes sur lesquelles les probabilités sont mesurées">période de mesure (ans)
+      <input type="number" name="annees_calage" value="{$options.annees_calage|default:''}" placeholder="8" min="4" max="30" style="width:5em">
+    </label>
     &nbsp;<button type="submit" class="crm-button">Recalculer</button>
   </form>
 

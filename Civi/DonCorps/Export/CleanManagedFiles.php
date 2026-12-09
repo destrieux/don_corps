@@ -12,23 +12,30 @@ class CleanManagedFiles {
    * Nettoie les fichiers managed/*.mgd.php après un export civix :
    *  1. supprime les 'value' des types d'activité (attribuées automatiquement à l'installation) ;
    *  2. remplace les valeurs numériques de extends_entity_column_value par leurs noms ;
-   *  3. vérifie la syntaxe PHP de tous les fichiers.
+   *  3. remplace 'field_name' => 'custom_XX' par 'field_name:name' => 'Groupe.Champ' ;
+   *  4. vérifie la syntaxe PHP de tous les fichiers.
    *
    * À lancer sur la base de développement :
-   *   cv ev '\Civi\DonCorps\Export::cleanMgd();'
+   *   cv ev '\Civi\DonCorps\Export\CleanManagedFiles::cleanMgd();'
    *
    * @return int Nombre de fichiers en erreur de syntaxe
    */
   public static function cleanMgd(): int {
     $managed = E::path('managed');
 
-    //self::out("1. Suppression des 'value' des types d'activité");
-    //self::removeActivityTypeValues($managed);
+    self::out("1. Suppression des 'value' des types d'activité");
+    self::removeActivityTypeValues($managed);
 
-    self::out('1. Conversion de extends_entity_column_value en noms');
+
+    
+
+    self::out('2. Conversion de extends_entity_column_value en noms');
     self::convertExtendsToNames($managed);
 
-    self::out('2. Vérification de la syntaxe');
+    self::out('3. Conversion des field_name custom_XX en noms');
+    self::convertCustomToNames($managed);
+
+    self::out('4. Vérification de la syntaxe');
     $errors = self::checkSyntax($managed);
 
     self::out($errors ? "Terminé avec $errors erreur(s)." : 'Terminé.');
@@ -76,6 +83,70 @@ class CleanManagedFiles {
 
       self::out('   Corrigé : ' . basename($file) . ' → ' . implode(', ', $names));
     }
+  }
+
+  /**
+   * Remplace 'field_name' => 'custom_XX' (champs de profil)
+   * par 'field_name:name' => 'NomGroupe.NomChamp' dans tous les .mgd.php.
+   *
+   * Le pseudoconstant de UFField.field_name expose pour chaque champ
+   * personnalisé un 'name' de la forme Groupe.Champ, indépendant de l'ID.
+   */
+  private static function convertCustomToNames(string $managed): void {
+    $pattern = "/'field_name' => '(custom_(\d+))'/";  // les () sont capturantes ; 
+                                                      // $matches[0] : tous resultats: 'field_name' => 'custom_83'
+                                                      // $matches[1] : entre 1eres (): 'custom_83'
+                                                      // $matches[2] : entre 2emes (): '83'
+
+    foreach (glob("$managed/*.mgd.php.disable") as $file) {
+      $content = file_get_contents($file);
+      if (!preg_match_all($pattern, $content, $matches)) {
+        continue;
+      }
+  
+      $names = self::customFieldNames(array_map('intval', $matches[2]));
+      $missing = [];
+
+      $cleaned = preg_replace_callback($pattern, function ($m) use ($names, &$missing) {
+        $id = (int) $m[2];
+        if (!isset($names[$id])) {
+          $missing[] = $m[1];
+          return $m[0];
+        }
+        return "'field_name:name' => " . var_export($names[$id], TRUE);
+      }, $content, -1, $count);
+
+      if ($count > count($missing)) {
+        file_put_contents($file, $cleaned);
+        self::out('   Corrigé : ' . basename($file) . ' (' . ($count - count($missing)) . ' champ(s))');
+      }
+      if ($missing) {
+        self::out('   Introuvable(s) dans ' . basename($file) . ' : ' . implode(', ', array_unique($missing)));
+      }
+    }
+  }
+
+  /**
+   * Noms « Groupe.Champ » des champs personnalisés, indexés par ID.
+   *
+   * @param int[] $ids
+   * @return array<int, string>
+   */
+  private static function customFieldNames(array $ids): array {
+    $ids = array_values(array_unique($ids));
+    if (!$ids) {
+      return [];
+    }
+    $fields = civicrm_api4('CustomField', 'get', [
+      'select' => ['id', 'name', 'custom_group_id.name'],
+      'where' => [['id', 'IN', $ids]],
+      'checkPermissions' => FALSE,
+    ]);
+    $names = [];
+    foreach ($fields as $field) {
+      $names[$field['id']] = $field['custom_group_id.name'] . '.' . $field['name'];
+    }
+    return $names;
   }
 
   /**

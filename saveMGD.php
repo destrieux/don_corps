@@ -256,79 +256,46 @@ $exp_dir = './managed/';       // racine du répertoire d'import export
   OptionValues::export("postal_greeting", "Entities_to_create_salutations_postale.php");
   OptionValues::export("gender", "Entities_to_create_genre.php");
   
-/* 
-  $optionGroups = civicrm_api4('OptionGroup', 'get', [
-      'select' => [
-        'id',
-        'name',
-      ],
-      'where' => [
-        ['OR', [['name', '=', 'event_type'],['name', '=', 'document_type'], ['name', '=', 'activity_type'], ['name', '=', 'email_greeting'], ['name', '=', 'gender'], ['name', '=', 'postal_greeting']]],
-      ],
-      'checkPermissions' => FALSE,
-    ]);
-
-    if(isset ($optionGroups[0])){
-      foreach ($optionGroups as $optionGroup){
-        echo "exporting optionGroups ".$optionGroup['name']." (".$optionGroup['id'].")".PHP_EOL;
-        $cmd = "civix export OptionGroup ".$optionGroup['id'];
-        echo $cmd.PHP_EOL;
-        exec($cmd, $output, $retval);
-        echo "Returned with status $retval and output:\n";
-        print_r($output);
-        unset ($output);
-
-        rename('managed/OptionGroup_'.$optionGroup['name'].'.mgd.php', 'managed/05_OptionGroup_'.$optionGroup['name'].'.mgd.php');
-
-      }
-    }
-
- */
-
-
 ### Fin de l'export des options de choix multiples (Option groups)
 
-### Nettoyage des fichiers mgd pour choix multiples et champs perso
-CleanManagedFiles::cleanMgd();
+### Export des Saved searches non crées avec civix export afform (pour tokens et purges)
 
-  ### Export des Saved searches non crées avec civix export afform (pour tokens et purges)
+  $tags = ['Requêtes utilisées pour les purges', 'tokens'];
+          // sauve les mgd files et crée un fichier managed/tags_searches.txt
+          // qui liste le tag de chaque search, non exporté avec le search
 
-$tags = ['Requêtes utilisées pour les purges', 'tokens'];
-        // sauve les mgd files et crée un fichier managed/tags_searches.txt
-        // qui liste le tag de chaque search, non exporté avec le search
+  $tags_searches = []; // tableau donnant le tag à modifier pour chaque search
 
-$tags_searches = []; // tableau donnant le tag à modifier pour chaque search
-
-foreach ($tags as $tag){
-  echo "----------------TAG ".$tag."-------------------------".PHP_EOL;
+  foreach ($tags as $tag){
+    echo "----------------TAG ".$tag."-------------------------".PHP_EOL;
 
 
-  $savedSearches = \Civi\Api4\SavedSearch::get(FALSE)
-  ->addSelect('label', 'id','name')
-  ->addWhere('base_module', '=', 'don_corps')
-  ->addWhere('tags:label', 'IN', $tag)
-  ->execute();
+    $savedSearches = \Civi\Api4\SavedSearch::get(FALSE)
+    ->addSelect('label', 'id','name')
+    ->addWhere('base_module', '=', 'don_corps')
+    ->addWhere('tags:label', 'IN', $tag)
+    ->execute();
 
-  if(isset ($savedSearches[0])){
-    foreach ($savedSearches as $savedSearch){
-      echo "exporting Search ".$savedSearch['label']." (".$savedSearch['id'].")".PHP_EOL;
-      $cmd = "civix export SavedSearch ".$savedSearch['id'];
-      exec($cmd, $output, $retval);
-      //echo "Returned with status $retval and output:\n";
-      //print_r($output);
-      //unset ($output);
-      
-      $tags_searches [] = [           // ajoute une entrée à la table 
-        'search'  => $savedSearch['name'],
-        'tag'     => $tag,
-      ];
+    if(isset ($savedSearches[0])){
+      foreach ($savedSearches as $savedSearch){
+        echo "exporting Search ".$savedSearch['label']." (".$savedSearch['id'].")".PHP_EOL;
+        $cmd = "civix export SavedSearch ".$savedSearch['id'];
+        exec($cmd, $output, $retval);
+        //echo "Returned with status $retval and output:\n";
+        //print_r($output);
+        //unset ($output);
+        
+        $tags_searches [] = [           // ajoute une entrée à la table 
+          'search'  => $savedSearch['name'],
+          'tag'     => $tag,
+        ];
+      }
     }
   }
-}
 
-$exp_file=$exp_dir."tags_searches.txt";
-file_put_contents($exp_file, json_encode($tags_searches, JSON_PRETTY_PRINT));
-echo count($tags_searches)." tags pour searches exportés dans ".$exp_file.PHP_EOL;
+  $exp_file=$exp_dir."tags_searches.txt";
+  file_put_contents($exp_file, json_encode($tags_searches, JSON_PRETTY_PRINT));
+  echo count($tags_searches)." tags pour searches exportés dans ".$exp_file.PHP_EOL;
 
 ### Fin de l'export des Saved searches non crées avec civix export afform
 
@@ -350,8 +317,9 @@ echo count($tags_searches)." tags pour searches exportés dans ".$exp_file.PHP_E
       rename('managed/OptionValue_'.$name.'.mgd.php', 'managed/05_OptionValue_'.$name.'.mgd.php');
       
     }
+### Fin Export de l'option Value OptionGroup_cg_extend_objects_Saisine
 
-  # Export des UF Groups avec civix export
+### Export des UF Groups avec civix export
     $uFGroups = civicrm_api4('UFGroup', 'get', [
         'select' => [
           '*',
@@ -378,9 +346,12 @@ echo count($tags_searches)." tags pour searches exportés dans ".$exp_file.PHP_E
 
         }
       }
-  # Fin export des UF Groups avec civix export
+### Fin export des UF Groups avec civix export
 
-  # Export des ContactLayouts avec civix export
+### Nettoyage des fichiers mgd pour choix multiples et champs perso
+CleanManagedFiles::cleanMgd();
+
+### Export des ContactLayouts avec civix export
     $contactLayouts = civicrm_api4('ContactLayout', 'get', [
       'select' => [
         'id',
@@ -411,7 +382,7 @@ echo count($tags_searches)." tags pour searches exportés dans ".$exp_file.PHP_E
         }
 
     }
-  # Fin de l'export des ContactLayouts avec civix export
+### Fin de l'export des ContactLayouts avec civix export
 
 ### Export des Tags
   $tags = civicrm_api4('Tag', 'get', [

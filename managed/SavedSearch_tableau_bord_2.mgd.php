@@ -6,7 +6,7 @@ return [
     'name' => 'SavedSearch_tableau_bord_2',
     'entity' => 'SavedSearch',
     'cleanup' => 'unused',
-    'update' => 'always',
+    'update' => 'unmodified',
     'params' => [
       'version' => 4,
       'values' => [
@@ -121,7 +121,7 @@ return [
     'name' => 'SavedSearch_tableau_bord_2_SearchDisplay_Tableau_bord_corps',
     'entity' => 'SearchDisplay',
     'cleanup' => 'unused',
-    'update' => 'always',
+    'update' => 'unmodified',
     'params' => [
       'version' => 4,
       'values' => [

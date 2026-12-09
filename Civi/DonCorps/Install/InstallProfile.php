@@ -90,7 +90,9 @@ class InstallProfile {
     ]);
 
     foreach ($fields as $field) {
+      //print_r($field);
       $field = self::resolveCustomFieldName($field);
+      //print_r($field);
       unset($field['id'], $field['uf_group_id.name'], $field['uf_group_id:name']);
       $field['uf_group_id'] = $groupId;
       $field['is_active'] = TRUE;

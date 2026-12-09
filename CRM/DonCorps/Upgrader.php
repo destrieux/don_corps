@@ -66,33 +66,6 @@ class CRM_DonCorps_Upgrader extends \CRM_Extension_Upgrader_Base {
     $msg= $vers_msg.' Mise à jour du nom des groupes dans les recherches searchkir';
     \Civi::log('don_corps')->info($msg);
     UpdateSearchGroups::updateAll();
-
-    $msg= $vers_msg."  Ajout des profils personnalisés depuis mgd.php.deactivate";
-      \Civi::log()->info("don_corps : ".$msg);
-      InstallProfile::install ('Centre_d_accueil_des_corps','Centres de don du corpsDDC','New CDC');
-      InstallProfile::install ('CESP_29');
-      InstallProfile::install ('D_mographie_animal');
-      InstallProfile::install ('Dates_naissance_et_d_c_s_17');
-      InstallProfile::install ('Demandeur_information_22','ContactsDDC','New Demandeur_d_informationDDC');
-      InstallProfile::install ('Employeur');
-      InstallProfile::install ('Inscription_anat_compar_e', 'ContactsDDC','Nouvelle pièce anat comparée');
-      InstallProfile::install ('Inscription_donateur','ContactsDDC','New DonateurDDC');
-      InstallProfile::install ('inscription_pompes', 'Pompes funebresDDC','New Pompes');
-      InstallProfile::install ('Inscription_proche_donateur_14','ContactsDDC','Ajouter proche donateurDDC');
-      InstallProfile::install ('Lieu_de_stockage', 'Pièces anatomiquesDDC','New Emprunteur');
-      InstallProfile::install ('Mairie', 'MairiesDDC','New Mairies');
-      InstallProfile::install ('Op_rations_fun_raires_r_alis_es_30');
-      InstallProfile::install ('Personnel_de_centre_de_don_de_corps', 'Centres de don du corpsDDC','New Personnel');
-      InstallProfile::install ('Profil_sans_nom_20'); // Adresse incorrecte OK
-      InstallProfile::install ('Restitution_28');
-      InstallProfile::install ('Type_de_contact_23');
-      InstallProfile::install ('Organisateur');
-      InstallProfile::install ('Nouvel_organisateur', 'ContactsDDC', 'Nouvel organisateur');
-
-
-    $msg= $vers_msg.' Recharge les fichiers mgd.php';
-    \Civi::log()->info("don_corps : ".$msg);
-    \CRM_Core_ManagedEntities::singleton(TRUE)->reconcile();
     return TRUE;
   }
   public function upgrade_2033(): bool {
@@ -213,5 +186,40 @@ class CRM_DonCorps_Upgrader extends \CRM_Extension_Upgrader_Base {
           ");
     }
     return TRUE;
-  } 
+  }
+
+  public function upgrade_2043(): bool {
+    $vers_msg="** UPGRADE 2043 : ";
+    
+    $msg= $vers_msg."  Ajout/MAJ des profils personnalisés depuis mgd.php.deactivate";
+      \Civi::log()->info("don_corps : ".$msg);
+      InstallProfile::install ('Centre_d_accueil_des_corps','Centres de don du corpsDDC','New CDC');
+      InstallProfile::install ('CESP_29');
+      InstallProfile::install ('D_mographie_animal');
+      InstallProfile::install ('Dates_naissance_et_d_c_s_17');
+      InstallProfile::install ('Demandeur_information_22','ContactsDDC','New Demandeur_d_informationDDC');
+      InstallProfile::install ('Employeur');
+      InstallProfile::install ('Inscription_anat_compar_e', 'ContactsDDC','Nouvelle pièce anat comparée');
+      InstallProfile::install ('Inscription_donateur','ContactsDDC','New DonateurDDC');
+      InstallProfile::install ('inscription_pompes', 'Pompes funebresDDC','New Pompes');
+      InstallProfile::install ('Inscription_proche_donateur_14','ContactsDDC','Ajouter proche donateurDDC');
+      InstallProfile::install ('Lieu_de_stockage', 'Pièces anatomiquesDDC','New Emprunteur');
+      InstallProfile::install ('Mairie', 'MairiesDDC','New Mairies');
+      InstallProfile::install ('Op_rations_fun_raires_r_alis_es_30');
+      InstallProfile::install ('Personnel_de_centre_de_don_de_corps', 'Centres de don du corpsDDC','New Personnel');
+      InstallProfile::install ('Profil_sans_nom_20'); // Adresse incorrecte OK
+      InstallProfile::install ('Restitution_28');
+      InstallProfile::install ('Type_de_contact_23');
+      InstallProfile::install ('Organisateur');
+      InstallProfile::install ('Nouvel_organisateur', 'ContactsDDC', 'Nouvel organisateur');
+
+
+    $msg= $vers_msg.' Recharge les fichiers mgd.php';
+    \Civi::log()->info("don_corps : ".$msg);
+    \CRM_Core_ManagedEntities::singleton(TRUE)->reconcile();
+    return TRUE;
+  }
+
+
+  
 }

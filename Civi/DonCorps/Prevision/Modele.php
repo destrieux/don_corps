@@ -255,7 +255,8 @@ class Modele {
       throw new \RuntimeException('Aucun corps reçu avec une année de décès : vérifier les colonnes devenir et annee_deces.');
     }
     $ref = (int) ($o['annee_ref'] ?? $maxDc - 1);
-    $nCal = (int) ($o['annees_calage'] ?? 8);
+    // Période de mesure : 4 ans au minimum (le test en coupe la moitié), 30 au maximum.
+    $nCal = max(4, min(30, (int) ($o['annees_calage'] ?? 8)));
     $y0 = $ref - $nCal + 1;
     $debut = $ref + 1;
     $debutCible = (int) ($o['debut_cible'] ?? $debut + 2);
