@@ -1,0 +1,76 @@
+#!/bin/bash
+# unoconv-civi : remplace unoconv pour CiviOffice en appelant directement LibreOffice
+# (soffice --headless --convert-to). Accepte les options usuelles de unoconv.
+#
+# Installation :
+#   sudo cp unoconv-civi /usr/local/bin/ && sudo chmod 755 /usr/local/bin/unoconv-civi
+#   sudo mkdir -p /var/lib/civioffice-home && sudo chown www-data:www-data /var/lib/civioffice-home
+# Dans CiviOffice : chemin de unoconv = /usr/local/bin/unoconv-civi
+
+LOG=/tmp/unoconv-civi.log
+SOFFICE=$(command -v soffice || command -v libreoffice)
+export HOME=/var/lib/civioffice-home
+mkdir -p "$HOME" 2>/dev/null
+PROFILE="file://$HOME/lo-profile"
+export PATH=/usr/local/bin:/usr/bin:/bin
+
+log() { echo "$(date '+%F %T') [$$] $*" >> "$LOG"; }
+log "appel : $0 $*"
+
+FORMAT=pdf
+OUTPUT=""
+INPUTS=()
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --version|-V)    echo "unoconv 0.9.0 (wrapper soffice)"; "$SOFFICE" --version; exit 0 ;;
+    -f|--format|-d|--doctype)
+                     [ "$1" = "-f" ] || [ "$1" = "--format" ] && FORMAT="$2"; shift 2; continue ;;
+    --format=*)      FORMAT="${1#*=}" ;;
+    -f*)             FORMAT="${1#-f}" ;;
+    -o|--output)     OUTPUT="$2"; shift 2; continue ;;
+    --output=*)      OUTPUT="${1#*=}" ;;
+    -o*)             OUTPUT="${1#-o}" ;;
+    -e|--export|-i|--import|-T|--timeout|-p|--port|-s|--server|-c|--connection|-P|--pipe|-t|--template)
+                     shift 2; continue ;;
+    --*=*)           ;;                      # autres options longues ignorees
+    -v|-vv|-vvv|--verbose|-n|--no-launch|--listener|-l|--preserve|--stdout|--show) ;;
+    -*)              log "option ignoree : $1" ;;
+    *)               INPUTS+=("$1") ;;
+  esac
+  shift
+done
+
+if [ -z "$SOFFICE" ]; then log "ERREUR : soffice introuvable"; echo "soffice introuvable" >&2; exit 1; fi
+if [ ${#INPUTS[@]} -eq 0 ]; then log "ERREUR : aucun fichier en entree"; echo "aucun fichier en entree" >&2; exit 1; fi
+
+# Dossier de sortie : -o peut etre un dossier ou un nom de fichier
+OUTFILE=""
+if [ -z "$OUTPUT" ]; then
+  OUTDIR=""
+elif [ -d "$OUTPUT" ] || [[ "$OUTPUT" == */ ]]; then
+  OUTDIR="${OUTPUT%/}"; mkdir -p "$OUTDIR"
+else
+  OUTFILE="$OUTPUT"
+fi
+
+RC=0
+for IN in "${INPUTS[@]}"; do
+  if [ ! -f "$IN" ]; then log "ERREUR : fichier absent $IN"; RC=1; continue; fi
+  BASE=$(basename "${IN%.*}")
+  WORK=$(mktemp -d /tmp/civioffice.XXXXXX)
+  log "conversion $IN -> $FORMAT"
+  "$SOFFICE" -env:UserInstallation="$PROFILE" --headless --norestore --nolockcheck \
+      --convert-to "$FORMAT" --outdir "$WORK" "$IN" >> "$LOG" 2>&1
+  RES=$(ls "$WORK"/"$BASE".* 2>/dev/null | head -1)
+  if [ -z "$RES" ] || [ ! -s "$RES" ]; then
+    log "ERREUR : pas de fichier produit pour $IN"; RC=1; rm -rf "$WORK"; continue
+  fi
+  if [ -n "$OUTFILE" ]; then DEST="$OUTFILE"
+  elif [ -n "$OUTDIR" ]; then DEST="$OUTDIR/$(basename "$RES")"
+  else DEST="$(dirname "$IN")/$(basename "$RES")"
+  fi
+  mv -f "$RES" "$DEST" && log "OK : $DEST" || RC=1
+  rm -rf "$WORK"
+done
+exit $RC
