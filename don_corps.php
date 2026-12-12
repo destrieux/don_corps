@@ -15,6 +15,23 @@ Ajouter "weight' => 100,"
               'weight' => 100,
             ],
 
+
+
+SOUS MAMP modifier dans civioffice sinon pas d'impression : 
+
+Le fichier est dans wp-content/uploads/civicrm/ext/de.systopia.civioffice/Civi/Civioffice/FilesystemUtil.php. Remplace la partie suppression de fichier, autour de la ligne 54 :
+
+php
+else {
+  $file = $fileInfo->getPathname();
+  if ((file_exists($file) || is_link($file)) && !unlink($file)) {
+    throw new \RuntimeException("Unable to remove '{$file}'");
+  }
+}
+
+cv flush
+
+
 */
 /* 
 schema/Saisine.entityType.php → décrit l'entité et sa table ;
