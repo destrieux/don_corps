@@ -27,7 +27,6 @@ return [
       'values' => [
         'option_group_id.name' => 'postal_greeting',
         'label' => E::ts('Cher(e) {contact.first_name}'),
-        'value' => '1',
         'name' => 'Dear {contact.first_name}',
         'filter' => 1,
         'is_default' => TRUE,
@@ -35,7 +34,6 @@ return [
       'match' => [
         'option_group_id',
         'name',
-        'value',
       ],
     ],
   ],
@@ -49,14 +47,12 @@ return [
       'values' => [
         'option_group_id.name' => 'postal_greeting',
         'label' => E::ts('Cher(e) {contact.prefix_id:label} {contact.first_name} {contact.last_name}'),
-        'value' => '2',
         'name' => 'Dear {contact.prefix_id:label} {contact.first_name} {contact.last_name}',
         'filter' => 1,
       ],
       'match' => [
         'option_group_id',
         'name',
-        'value',
       ],
     ],
   ],
@@ -70,14 +66,12 @@ return [
       'values' => [
         'option_group_id.name' => 'postal_greeting',
         'label' => E::ts('Cher(e) {contact.prefix_id:label} {contact.last_name}'),
-        'value' => '3',
         'name' => 'Dear {contact.prefix_id:label} {contact.last_name}',
         'filter' => 1,
       ],
       'match' => [
         'option_group_id',
         'name',
-        'value',
       ],
     ],
   ],
@@ -91,7 +85,6 @@ return [
       'values' => [
         'option_group_id.name' => 'postal_greeting',
         'label' => E::ts('Madame, Monsieur,'),
-        'value' => '4',
         'name' => 'Customized',
         'is_default' => TRUE,
         'is_reserved' => TRUE,
@@ -99,7 +92,6 @@ return [
       'match' => [
         'option_group_id',
         'name',
-        'value',
       ],
     ],
   ],
@@ -113,7 +105,6 @@ return [
       'values' => [
         'option_group_id.name' => 'postal_greeting',
         'label' => E::ts('Cher(e) {contact.household_name}'),
-        'value' => '5',
         'name' => 'Dear {contact.household_name}',
         'filter' => 2,
         'is_default' => TRUE,
@@ -121,7 +112,6 @@ return [
       'match' => [
         'option_group_id',
         'name',
-        'value',
       ],
     ],
   ],
@@ -135,14 +125,12 @@ return [
       'values' => [
         'option_group_id.name' => 'postal_greeting',
         'label' => E::ts('Madame'),
-        'value' => '6',
         'name' => 'Madame',
         'filter' => 1,
       ],
       'match' => [
         'option_group_id',
         'name',
-        'value',
       ],
     ],
   ],
@@ -156,14 +144,12 @@ return [
       'values' => [
         'option_group_id.name' => 'postal_greeting',
         'label' => E::ts('Monsieur'),
-        'value' => '7',
         'name' => 'Monsieur',
         'filter' => 1,
       ],
       'match' => [
         'option_group_id',
         'name',
-        'value',
       ],
     ],
   ],
@@ -177,14 +163,12 @@ return [
       'values' => [
         'option_group_id.name' => 'postal_greeting',
         'label' => E::ts('{contact.first_name} {contact.last_name}'),
-        'value' => '8',
         'name' => '{contact.first_name} {contact.last_name}',
         'filter' => 1,
       ],
       'match' => [
         'option_group_id',
         'name',
-        'value',
       ],
     ],
   ],
@@ -198,14 +182,12 @@ return [
       'values' => [
         'option_group_id.name' => 'postal_greeting',
         'label' => E::ts('Mademoiselle'),
-        'value' => '9',
         'name' => 'Mademoiselle',
         'filter' => 1,
       ],
       'match' => [
         'option_group_id',
         'name',
-        'value',
       ],
     ],
   ],

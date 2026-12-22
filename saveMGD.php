@@ -348,8 +348,7 @@ $exp_dir = './managed/';       // racine du répertoire d'import export
       }
 ### Fin export des UF Groups avec civix export
 
-### Nettoyage des fichiers mgd pour choix multiples et champs perso
-CleanManagedFiles::cleanMgd();
+
 
 ### Export des ContactLayouts avec civix export
     $contactLayouts = civicrm_api4('ContactLayout', 'get', [
@@ -435,12 +434,6 @@ CleanManagedFiles::cleanMgd();
 ### Fin de l'export du Groupe archives
 
 
-
-
-
-
-### Fin de l'export des options de choix multiples (Option groups)
-
 ### Export des formulaires (afforms)
  # Lorsqu'on exporte un formulaire lié à une recherche, 
  # la recherche est sauvegardée dans le meme temps
@@ -523,6 +516,9 @@ CleanManagedFiles::cleanMgd();
     }
   }
 ### Fin de l'export des menus de navigation
+
+### Nettoyage des fichiers mgd pour choix multiples et champs perso
+CleanManagedFiles::cleanMgd();
 
 ### Exporte les CDC dans le repertoire managed/
 

@@ -1,7 +1,7 @@
 <?php
 use CRM_DonCorps_ExtensionUtil as E;
 
-// Option values du groupe activity_type, exportées le 2026-12-09 14:44
+// Option values du groupe activity_type, exportées le 2026-12-22 10:32
 return [
   [
     'entity' => 'OptionValue',

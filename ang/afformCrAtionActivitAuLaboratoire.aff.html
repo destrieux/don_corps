@@ -1,5 +1,5 @@
 <af-form ctrl="afform">
-  <af-entity actions="{create: true, update: true}" type="Event" name="Event1" label="&Eacute;v&eacute;nement 1" security="RBAC" url-autofill="1" />
+  <af-entity actions="{create: true, update: true}" type="Event" name="Event1" label="&Eacute;v&eacute;nement 1" security="RBAC" url-autofill="1" data="{'event_type_id:name': 'Activité au laboratoire'}" />
   <fieldset af-fieldset="Event1" class="af-container">
     <div class="af-container af-container-style-pane" af-title="Saisine">
       <af-field name="Caract_ristiques_de_l_activit_.id_de_saisine" defn="{input_attrs: {}, label: false}" />
@@ -8,7 +8,6 @@
     <div class="af-container af-layout-cols">
       <div class="af-container af-container-style-pane" af-title="Caract&eacute;ristiques de l'activit&eacute;">
         <af-field name="title" defn="{input_attrs: {}, required: true}" />
-        <af-field name="event_type_id" defn="{afform_default: 101, input_attrs: {}, input_type: 'Hidden'}" />
         <af-field name="default_role_id" defn="{afform_default: 1, input_attrs: {}, input_type: 'Hidden'}" />
         <div class="af-container af-layout-cols">
           <af-field name="start_date" defn="{label: 'D&eacute;but', input_attrs: {}, required: true}" />

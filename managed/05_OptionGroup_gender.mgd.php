@@ -29,14 +29,12 @@ return [
       'values' => [
         'option_group_id.name' => 'gender',
         'label' => E::ts('Féminin'),
-        'value' => '1',
         'name' => 'Female',
         'is_default' => NULL,
       ],
       'match' => [
         'option_group_id',
         'name',
-        'value',
       ],
     ],
   ],
@@ -50,14 +48,12 @@ return [
       'values' => [
         'option_group_id.name' => 'gender',
         'label' => E::ts('Masculin'),
-        'value' => '2',
         'name' => 'Male',
         'is_default' => NULL,
       ],
       'match' => [
         'option_group_id',
         'name',
-        'value',
       ],
     ],
   ],
@@ -71,14 +67,12 @@ return [
       'values' => [
         'option_group_id.name' => 'gender',
         'label' => E::ts('Autre'),
-        'value' => '3',
         'name' => 'Other',
         'is_default' => NULL,
       ],
       'match' => [
         'option_group_id',
         'name',
-        'value',
       ],
     ],
   ],

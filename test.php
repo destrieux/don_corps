@@ -1,4 +1,9 @@
 <?php
+eval(`cv php:boot --cwd=/Applications/MAMP/htdocs/dev`);
 use CRM_DonCorps_ExtensionUtil as E;
-use Civi\DonCorps\Install\InstallProfile;       ## installation des profils depuis managed/UFGroup...mgd.php.disable
-InstallProfile::install ('Inscription_donateur','ContactsDDC','New DonateurDDC');
+use Civi\DonCorps\Entities\InstallEntities;
+use Civi\DonCorps\Export\CleanManagedFiles;
+
+//InstallEntities::installFile("Entities_to_create_types_evenements.php");
+
+CleanManagedFiles::cleanMgd();

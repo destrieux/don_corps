@@ -29,14 +29,12 @@ return [
       'values' => [
         'option_group_id.name' => 'event_type',
         'label' => E::ts('Conférence'),
-        'value' => '1',
         'name' => 'Conference',
         'is_active' => FALSE,
       ],
       'match' => [
         'option_group_id',
         'name',
-        'value',
       ],
     ],
   ],
@@ -50,14 +48,12 @@ return [
       'values' => [
         'option_group_id.name' => 'event_type',
         'label' => E::ts('Exposition'),
-        'value' => '2',
         'name' => 'Exhibition',
         'is_active' => FALSE,
       ],
       'match' => [
         'option_group_id',
         'name',
-        'value',
       ],
     ],
   ],
@@ -71,14 +67,12 @@ return [
       'values' => [
         'option_group_id.name' => 'event_type',
         'label' => E::ts('Collecteur de fonds'),
-        'value' => '3',
         'name' => 'Fundraiser',
         'is_active' => FALSE,
       ],
       'match' => [
         'option_group_id',
         'name',
-        'value',
       ],
     ],
   ],
@@ -92,14 +86,12 @@ return [
       'values' => [
         'option_group_id.name' => 'event_type',
         'label' => E::ts('Réunion'),
-        'value' => '4',
         'name' => 'Meeting',
         'is_active' => FALSE,
       ],
       'match' => [
         'option_group_id',
         'name',
-        'value',
       ],
     ],
   ],
@@ -113,14 +105,12 @@ return [
       'values' => [
         'option_group_id.name' => 'event_type',
         'label' => E::ts('Performance'),
-        'value' => '5',
         'name' => 'Performance',
         'is_active' => FALSE,
       ],
       'match' => [
         'option_group_id',
         'name',
-        'value',
       ],
     ],
   ],
@@ -134,14 +124,12 @@ return [
       'values' => [
         'option_group_id.name' => 'event_type',
         'label' => E::ts('Atelier'),
-        'value' => '6',
         'name' => 'Workshop',
     	'is_active' => FALSE,
       ],
       'match' => [
         'option_group_id',
         'name',
-        'value',
       ],
     ],
   ],
@@ -155,14 +143,12 @@ return [
       'values' => [
         'option_group_id.name' => 'event_type',
         'label' => E::ts('Cérémonie d\'hommage'),
-        'value' => '100',
         'name' => 'Cérémonie Hommage',
         'is_default' => TRUE,
       ],
       'match' => [
         'option_group_id',
         'name',
-        'value',
       ],
     ],
   ],
@@ -176,13 +162,11 @@ return [
       'values' => [
         'option_group_id.name' => 'event_type',
         'label' => E::ts('Activité au laboratoire'),
-        'value' => '101',
         'name' => 'Activité au laboratoire',
       ],
       'match' => [
         'option_group_id',
         'name',
-        'value',
       ],
     ],
   ],

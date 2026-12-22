@@ -1,7 +1,23 @@
 <?php
 
 
-/*VERIFICATION
+/*
+
+22/12/2026 - Issue signalée et PR : event message provoque des erreurs a chaque CV flush 
+dans versions recentes civicrm https://github.com/systopia/de.systopia.eventmessages/issues/93
+
+Dans managed/CustomGroup__event_messages_settings.mgd.php 
+modifier la définition du champ language_provider_names
+  'html_type' => 'Text',
+  'serialize' => 1,
+
+  en 
+
+- 'html_type' => 'Text',
++ 'data_type' => 'String',
++ 'html_type' => 'Select',
+
+
 
 9/11/26 - Issue signalée : lors de l'affichage descontacts supprimés via advanceed search 
 https://lab.civicrm.org/dev/core/-/work_items/6918
@@ -18,7 +34,6 @@ Ajouter "weight' => 100,"
 
 
 SOUS MAMP modifier dans civioffice sinon pas d'impression : 
-
 Le fichier est dans wp-content/uploads/civicrm/ext/de.systopia.civioffice/Civi/Civioffice/FilesystemUtil.php. Remplace la partie suppression de fichier, autour de la ligne 54 :
 
 php
@@ -344,11 +359,11 @@ use Civi\DonCorps\Install\Dedupe;               ## installation des règles de d
       ## Civi/DonCorps/Entities/
       InstallEntities::installFile('Entities_to_create_intervalles_dates.php');
       InstallEntities::installFile('Entities_to_create_prefixes_de_contacts.php');
-      InstallEntities::installFile("Entities_to_create_types_activites.php");
-      InstallEntities::installFile("Entities_to_create_types_evenements.php");
-      InstallEntities::installFile("Entities_to_create_types_documents.php");
-      InstallEntities::installFile("Entities_to_create_salutations_email.php");
-      InstallEntities::installFile("Entities_to_create_genre.php");
+      //InstallEntities::installFile("Entities_to_create_types_activites.php");
+      //InstallEntities::installFile("Entities_to_create_types_evenements.php");
+      //InstallEntities::installFile("Entities_to_create_types_documents.php");
+      //InstallEntities::installFile("Entities_to_create_salutations_email.php");
+      //InstallEntities::installFile("Entities_to_create_genre.php");
       InstallEntities::installFile('Entities_to_create_types_contacts.php');
       InstallEntities::installFile('Entities_to_create_Financial_Types.php');
       InstallEntities::installFile('Entities_to_create_Contribution_Status.php');

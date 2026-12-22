@@ -9,11 +9,21 @@ use CRM_DonCorps_ExtensionUtil as E;
 class CleanManagedFiles {
 
   /**
+   * Champs d'af-entity data="{…}" à convertir : champ => groupe d'options.
+   */
+  private const AFFORM_OPTION_FIELDS = [
+    'event_type_id' => 'event_type',
+   // 'activity_type_id' => 'activity_type',
+  ];
+
+  /**
    * Nettoie les fichiers managed/*.mgd.php après un export civix :
    *  1. supprime les 'value' des types d'activité (attribuées automatiquement à l'installation) ;
    *  2. remplace les valeurs numériques de extends_entity_column_value par leurs noms ;
    *  3. remplace 'field_name' => 'custom_XX' par 'field_name:name' => 'Groupe.Champ' ;
-   *  4. vérifie la syntaxe PHP de tous les fichiers.
+   *  4. vérifie la syntaxe PHP de tous les fichiers ;
+   *  5. remplace dans ang/*.aff.html data="{event_type_id: 101}"
+   *     par data="{'event_type_id:name': 'Nom'}" (idem activity_type_id).
    *
    * À lancer sur la base de développement :
    *   cv ev '\Civi\DonCorps\Export\CleanManagedFiles::cleanMgd();'
@@ -23,11 +33,13 @@ class CleanManagedFiles {
   public static function cleanMgd(): int {
     $managed = E::path('managed');
 
-    self::out("1. Suppression des 'value' des types d'activité");
-    self::removeActivityTypeValues($managed);
-
-
-    
+    self::out("1. Suppression des 'value' des valeurs d'option");
+    self::removeValues($managed . "/05_OptionGroup_activity_type.mgd.php");
+    self::removeValues($managed . "/05_OptionGroup_event_type.mgd.php");
+    self::removeValues($managed . "/05_OptionGroup_document_type.mgd.php");
+    self::removeValues($managed . "/05_OptionGroup_email_greeting.mgd.php");
+    self::removeValues($managed . "/05_OptionGroup_gender.mgd.php");
+    self::removeValues($managed . "/05_OptionGroup_postal_greeting.mgd.php");
 
     self::out('2. Conversion de extends_entity_column_value en noms');
     self::convertExtendsToNames($managed);
@@ -38,21 +50,30 @@ class CleanManagedFiles {
     self::out('4. Vérification de la syntaxe');
     $errors = self::checkSyntax($managed);
 
+    self::out('5. Conversion des types d\'événement/activité des formulaires Afform en noms');
+    $afformFiles = self::convertAfformTypesToNames(E::path('ang'));
+    self::out($afformFiles
+      ? '   Fichiers modifiés (' . count($afformFiles) . ") :\n     - " . implode("\n     - ", $afformFiles)
+      : '   Aucun fichier modifié.');
+
     self::out($errors ? "Terminé avec $errors erreur(s)." : 'Terminé.');
     return $errors;
   }
 
   /**
-   * Supprime les lignes 'value' => … des fichiers de types d'activité.
+   * Supprime les lignes 'value' => … et les 'value' des listes 'match'.
    */
-  private static function removeActivityTypeValues(string $managed): void {
-    foreach (glob("$managed/05_OptionGroup_activity_type.mgd.php") as $file) {
+  private static function removeValues(string $managed): void {
+    foreach (glob("$managed") as $file) {
       $content = file_get_contents($file);
-      echo "file : ".$file.PHP_EOL;
-      $cleaned = preg_replace("/^[ \t]*'value' =>.*\R/m", '', $content, -1, $count);
-      if ($count) {
+      echo "file : " . $file . PHP_EOL;
+      // supprime les valeurs de value
+      $cleaned = preg_replace("/^[ \t]*'value' =>.*\R/m", '', $content, -1, $countValues);
+      // supprime le match sur value (appliqué sur $cleaned, pas sur $content)
+      $cleaned = preg_replace("/^[ \t]*'value',?[ \t]*\R/m", '', $cleaned, -1, $countMatch);
+      if ($countValues + $countMatch) {
         file_put_contents($file, $cleaned);
-        self::out('   Corrigé : ' . basename($file));
+        self::out('   Corrigé : ' . basename($file) . " ($countValues value, $countMatch match)");
       }
     }
   }
@@ -93,7 +114,7 @@ class CleanManagedFiles {
    * personnalisé un 'name' de la forme Groupe.Champ, indépendant de l'ID.
    */
   private static function convertCustomToNames(string $managed): void {
-    $pattern = "/'field_name' => '(custom_(\d+))'/";  // les () sont capturantes ; 
+    $pattern = "/'field_name' => '(custom_(\d+))'/";  // les () sont capturantes ;
                                                       // $matches[0] : tous resultats: 'field_name' => 'custom_83'
                                                       // $matches[1] : entre 1eres (): 'custom_83'
                                                       // $matches[2] : entre 2emes (): '83'
@@ -103,7 +124,7 @@ class CleanManagedFiles {
       if (!preg_match_all($pattern, $content, $matches)) {
         continue;
       }
-  
+
       $names = self::customFieldNames(array_map('intval', $matches[2]));
       $missing = [];
 
@@ -124,6 +145,71 @@ class CleanManagedFiles {
         self::out('   Introuvable(s) dans ' . basename($file) . ' : ' . implode(', ', array_unique($missing)));
       }
     }
+  }
+
+  /**
+   * Dans les formulaires Afform de l'extension, remplace les valeurs fixes
+   * numériques des af-entity, par ex. data="{event_type_id: 101}",
+   * par leur nom : data="{'event_type_id:name': 'Activité au laboratoire'}".
+   *
+   * Les noms sont lus dans la base (groupe d'options event_type / activity_type).
+   * Les autres clés de data="{…}" sont conservées. Relancer est sans effet
+   * une fois la conversion faite.
+   *
+   * @return string[] Fichiers modifiés (chemins relatifs à l'extension)
+   */
+  private static function convertAfformTypesToNames(string $ang): array {
+    $modified = [];
+    $fields = implode('|', array_keys(self::AFFORM_OPTION_FIELDS));
+    // event_type_id: 101  ou  event_type_id: '101'  (pas déjà suivi de :name)
+    $inner = "/(?<![\\w:'\"])($fields)\\s*:\\s*['\"]?(\\d+)['\"]?/";
+
+    foreach (glob("$ang/*.aff.html") as $file) {
+      $content = file_get_contents($file);
+      $converted = [];
+      $missing = [];
+
+      $cleaned = preg_replace_callback('/\bdata="\{[^"]*\}"/', function ($attr) use ($inner, &$converted, &$missing) {
+        return preg_replace_callback($inner, function ($m) use (&$converted, &$missing) {
+          [$all, $field, $value] = $m;
+          $name = self::optionName(self::AFFORM_OPTION_FIELDS[$field], $value);
+          if ($name === NULL) {
+            $missing[] = "$field=$value";
+            return $all;
+          }
+          $converted[] = "$field=$value → $name";
+          return "'$field:name': '" . str_replace("'", "\\'", $name) . "'";
+        }, $attr[0]);
+      }, $content);
+
+      if ($converted) {
+        file_put_contents($file, $cleaned);
+        $modified[] = 'ang/' . basename($file);
+        self::out('   Corrigé : ' . basename($file) . ' (' . implode(', ', $converted) . ')');
+      }
+      if ($missing) {
+        self::out('   Introuvable(s) dans ' . basename($file) . ' : ' . implode(', ', array_unique($missing)));
+      }
+    }
+    return $modified;
+  }
+
+  /**
+   * Nom d'une valeur d'option, à partir du groupe et de la valeur (mis en cache).
+   */
+  private static function optionName(string $group, string $value): ?string {
+    static $cache = [];
+    if (!array_key_exists("$group.$value", $cache)) {
+      $cache["$group.$value"] = civicrm_api4('OptionValue', 'get', [
+        'select' => ['name'],
+        'where' => [
+          ['option_group_id:name', '=', $group],
+          ['value', '=', $value],
+        ],
+        'checkPermissions' => FALSE,
+      ])->first()['name'] ?? NULL;
+    }
+    return $cache["$group.$value"];
   }
 
   /**

@@ -157,7 +157,7 @@ echo PHP_EOL.'**** TELEPHONES DES CONTACTS NON SUPPRIMES'.PHP_EOL;
         ]);
         if($phone[0]['total']<>0){
             $total=$total + $phone[0]['total'];
-            $msg = 'Courriels pour '.$subtype." , ".$phone[0]['total'].PHP_EOL;
+            $msg = 'Téléphones pour '.$subtype." , ".$phone[0]['total'].PHP_EOL;
             fwrite($fp, $msg);
             echo $msg;
         }

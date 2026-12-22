@@ -27,14 +27,12 @@ return [
       'values' => [
         'option_group_id.name' => 'document_type',
         'label' => E::ts('Général'),
-        'value' => '1',
         'name' => 'General',
         'is_default' => TRUE,
       ],
       'match' => [
         'option_group_id',
         'name',
-        'value',
       ],
     ],
   ],
@@ -48,13 +46,11 @@ return [
       'values' => [
         'option_group_id.name' => 'document_type',
         'label' => E::ts('Promesse de don'),
-        'value' => '2',
         'name' => 'Promesse de don',
       ],
       'match' => [
         'option_group_id',
         'name',
-        'value',
       ],
     ],
   ],
@@ -68,13 +64,11 @@ return [
       'values' => [
         'option_group_id.name' => 'document_type',
         'label' => E::ts('RGPD'),
-        'value' => '3',
         'name' => 'RGPD',
       ],
       'match' => [
         'option_group_id',
         'name',
-        'value',
       ],
     ],
   ],
@@ -88,13 +82,11 @@ return [
       'values' => [
         'option_group_id.name' => 'document_type',
         'label' => E::ts('Tous documents incription'),
-        'value' => '4',
         'name' => 'Tous documents incription',
       ],
       'match' => [
         'option_group_id',
         'name',
-        'value',
       ],
     ],
   ],
@@ -108,13 +100,11 @@ return [
       'values' => [
         'option_group_id.name' => 'document_type',
         'label' => E::ts('Assurance'),
-        'value' => '5',
         'name' => 'Assurance',
       ],
       'match' => [
         'option_group_id',
         'name',
-        'value',
       ],
     ],
   ],
@@ -128,13 +118,11 @@ return [
       'values' => [
         'option_group_id.name' => 'document_type',
         'label' => E::ts('Courriers'),
-        'value' => '6',
         'name' => 'Courriers',
       ],
       'match' => [
         'option_group_id',
         'name',
-        'value',
       ],
     ],
   ],
@@ -148,13 +136,11 @@ return [
       'values' => [
         'option_group_id.name' => 'document_type',
         'label' => E::ts('Extrait de certificat de décès'),
-        'value' => '7',
         'name' => 'Extrait de certificat de décès',
       ],
       'match' => [
         'option_group_id',
         'name',
-        'value',
       ],
     ],
   ],
