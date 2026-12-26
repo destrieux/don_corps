@@ -1,0 +1,56 @@
+{* Dépôt des formulaires scannés et suivi du traitement *}
+<div class="crm-container don-corps-ocr">
+  {if !$configure}
+    <div class="messages status no-popup">
+      {ts}Le service OCR n'est pas configuré.{/ts}
+      <a href="{$urlReglages}">{ts}Indiquer son adresse et son jeton{/ts}</a>
+    </div>
+  {/if}
+
+  <form method="post" action="{$urlDepot}" enctype="multipart/form-data" class="crm-block crm-form-block">
+    <input type="hidden" name="qfKey" value="{$qfKey}">
+    <h3>{ts}Déposer des formulaires scannés{/ts}</h3>
+    <p>{ts}Un PDF par donneur (toutes les pages du dossier dans le même fichier, dans n'importe quel ordre).{/ts}</p>
+    <input type="file" name="fichiers[]" accept="application/pdf" multiple required>
+    <button type="submit" class="crm-button"><i class="crm-i fa-upload"></i> {ts}Mettre en file d'attente{/ts}</button>
+  </form>
+
+  <h3>{ts}Formulaires{/ts} {if $nbAValider}<span class="crm-ocr-badge">{$nbAValider} {ts}à valider{/ts}</span>{/if}</h3>
+  <table class="display">
+    <thead>
+      <tr>
+        <th>#</th><th>{ts}Fichier{/ts}</th><th>{ts}Déposé le{/ts}</th><th>{ts}Statut{/ts}</th>
+        <th>{ts}Version{/ts}</th><th>{ts}À vérifier{/ts}</th><th>{ts}Donneur{/ts}</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+    {foreach from=$liste item=l}
+      <tr class="crm-ocr-{$l.statut}">
+        <td>{$l.id}</td>
+        <td>{$l.nom_fichier|escape}</td>
+        <td>{$l.created_date|crmDate}</td>
+        <td>{$statuts[$l.statut]}{if $l.erreur}<br><small class="crm-error">{$l.erreur|escape}</small>{/if}</td>
+        <td>{$l.modele|escape}</td>
+        <td>{if $l.statut eq 'a_valider'}{$l.nb_incertains}{/if}</td>
+        <td>{if $l.url_contact}<a href="{$l.url_contact}">{$l['contact_id.display_name']|escape}</a>{/if}</td>
+        <td>
+          {if $l.statut eq 'a_valider'}
+            <a class="button" href="{$l.url_valider}"><i class="crm-i fa-check"></i> {ts}Valider{/ts}</a>
+          {elseif $l.statut eq 'erreur'}
+            <a href="{$l.url_valider}">{ts}Détails{/ts}</a>
+          {/if}
+        </td>
+      </tr>
+    {foreachelse}
+      <tr><td colspan="8">{ts}Aucun formulaire.{/ts}</td></tr>
+    {/foreach}
+    </tbody>
+  </table>
+</div>
+{literal}
+<style>
+  .don-corps-ocr .crm-ocr-badge { background: #c0392b; color: #fff; border-radius: 10px; padding: 1px 8px; font-size: .8em; }
+  .don-corps-ocr tr.crm-ocr-a_valider td { font-weight: bold; }
+  .don-corps-ocr tr.crm-ocr-erreur td { color: #a94442; }
+</style>
+{/literal}

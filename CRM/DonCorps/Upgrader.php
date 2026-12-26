@@ -220,6 +220,10 @@ class CRM_DonCorps_Upgrader extends \CRM_Extension_Upgrader_Base {
     return TRUE;
   }
 
+  public function upgrade_2044(): bool {
+    $this->ctx->log->info('Table civicrm_inscription_ocr');
+    E::schema()->createEntityTable('schema/InscriptionOcr.entityType.php');
+    return TRUE;
+  }
 
-  
 }

@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<menu>
+  <item>
+    <path>civicrm/don-corps/ocr</path>
+    <page_callback>CRM_DonCorps_Page_OcrDepot</page_callback>
+    <title>Inscriptions scannées (OCR)</title>
+    <access_arguments>access CiviCRM,edit all contacts</access_arguments>
+  </item>
+  <item>
+    <path>civicrm/don-corps/ocr/valider</path>
+    <page_callback>CRM_DonCorps_Page_OcrValider</page_callback>
+    <title>Valider une inscription scannée</title>
+    <access_arguments>access CiviCRM,edit all contacts</access_arguments>
+  </item>
+  <item>
+    <path>civicrm/don-corps/ocr/image</path>
+    <page_callback>CRM_DonCorps_Page_OcrImage</page_callback>
+    <access_arguments>access CiviCRM,edit all contacts</access_arguments>
+  </item>
+  <item>
+    <path>civicrm/admin/setting/don_corps_ocr</path>
+    <page_callback>CRM_Admin_Form_Generic</page_callback>
+    <title>Réglages de la lecture OCR</title>
+    <access_arguments>administer CiviCRM</access_arguments>
+  </item>
+</menu>

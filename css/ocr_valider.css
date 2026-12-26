@@ -1,0 +1,23 @@
+.don-corps-ocr-valider .ocr-colonnes { display: flex; gap: 20px; align-items: flex-start; }
+.don-corps-ocr-valider .ocr-champs { flex: 0 0 44%; max-height: 82vh; overflow-y: auto; padding-right: 6px; }
+.don-corps-ocr-valider .ocr-scan { flex: 1; position: sticky; top: 10px; }
+.don-corps-ocr-valider .ocr-image-cadre { position: relative; max-height: 78vh; overflow-y: auto; border: 1px solid #ccc; }
+.don-corps-ocr-valider #ocr-image { width: 100%; display: block; }
+.don-corps-ocr-valider #ocr-surlignage { position: absolute; inset: 0; pointer-events: none; }
+.don-corps-ocr-valider .ocr-boite { position: absolute; border: 3px solid #e67e22; background: rgba(230, 126, 34, .15); border-radius: 3px; }
+.don-corps-ocr-valider .ocr-onglet.actif { font-weight: bold; text-decoration: underline; }
+.don-corps-ocr-valider .ocr-bandeau { background: #f3f6f9; padding: 8px 10px; margin-bottom: 10px; border-left: 4px solid #3b7bbf; }
+.don-corps-ocr-valider .ocr-alerte { color: #b9550b; font-weight: bold; }
+.don-corps-ocr-valider .ocr-section { border: 1px solid #ddd; padding: 6px 10px 10px; margin-bottom: 12px; }
+.don-corps-ocr-valider .ocr-section legend { font-weight: bold; padding: 0 4px; }
+.don-corps-ocr-valider .ocr-section.ocr-vide { opacity: .7; }
+.don-corps-ocr-valider .ocr-doublons { margin: 4px 0 8px; }
+.don-corps-ocr-valider .ocr-doublons label { display: block; font-weight: normal; }
+.don-corps-ocr-valider .ocr-champ { display: grid; grid-template-columns: 38% 1fr; gap: 2px 8px; margin: 4px 0; padding: 2px 4px; }
+.don-corps-ocr-valider .ocr-champ > label { align-self: center; }
+.don-corps-ocr-valider .ocr-champ input, .don-corps-ocr-valider .ocr-champ select,
+.don-corps-ocr-valider .ocr-champ textarea { width: 100%; box-sizing: border-box; }
+.don-corps-ocr-valider .ocr-incertain { background: #fdebd0; border-left: 4px solid #e67e22; }
+.don-corps-ocr-valider .ocr-notes { grid-column: 2; margin: 0; padding-left: 16px; font-size: .85em; color: #7a4a12; }
+.don-corps-ocr-valider .ocr-non-enreg { font-size: .75em; background: #ddd; color: #555; border-radius: 3px; padding: 0 4px; }
+.don-corps-ocr-valider .ocr-boutons { margin-top: 12px; }

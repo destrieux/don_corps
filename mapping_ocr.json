@@ -1,0 +1,98 @@
+{
+  "_aide": [
+    "Correspondance entre les champs lus par OCR (« ocr ») et les champs CiviCRM (« cible », nom APIv4).",
+    "« zone » : zone du scan à surligner pendant la validation (par défaut, la même que « ocr »).",
+    "« choix » : pour les groupes de cases ; valeur lue (nom de la case cochée, ou true/false) -> valeur CiviCRM.",
+    "Options : avec le suffixe « :name » à la cible (ex. Groupe.Champ:name), les valeurs de « choix » sont les NOMS des options (stables d'une base à l'autre) ; sans suffixe, ce sont leurs valeurs.",
+    "« type » : texte (par défaut), date (JJ/MM/AAAA -> AAAA-MM-JJ) ou booleen.",
+    "Les cibles qui commencent par A_COMPLETER sont affichées à la validation mais ne sont pas enregistrées.",
+    "Cibles particulières : adresse.street_address / adresse.postal_code / adresse.city, telephone.phone, courriel.email."
+  ],
+  "adresse": {"pays": "France", "type_lieu": "Home"},
+  "activite": {
+    "type": "Formulaire d'inscription don du corps (lecture OCR)",
+    "sujet": "Formulaire d'inscription don du corps (lecture OCR)",
+    "joindre_pdf": true
+  },
+  "sections": {
+    "donneur": {
+      "libelle": "Donneur",
+      "sous_type": "Donateur",
+      "regle_doublons": "Individual.Supervised",
+      "champs": [
+        {"cible": "nick_name", "libelle": "Nom d'usage", "ocr": "last_name", "zone": "Nom_marital"},
+        {"cible": "first_name", "libelle": "Prénom(s)", "ocr": "first_name", "zone": "Nom_marital"},
+        {"cible": "last_name", "libelle": "Nom de naissance", "ocr": "Nom_naissance"},
+        {"cible": "gender_id:name", "libelle": "Genre", "ocr": "DonneurSexe", "zone": "DonneurSexe_femme",
+         "choix": {"DonneurSexe_femme": "Female", "DonneurSexe_homme": "Male", "DonneurSexe_autre": "Other"}},
+        {"cible": "birth_date", "libelle": "Date de naissance", "ocr": "birth_date", "type": "date"},
+        {"cible": "Compl_m_nt_tat_civil.Ville_de_naissance", "libelle": "Lieu de naissance",
+         "ocr": "Compl_m_nt_tat_civil.Ville_de_naissance"},
+        {"cible": "adresse.street_address", "libelle": "Adresse", "ocr": "adresse", "verification": "adresse_donneur"},
+        {"cible": "adresse.postal_code", "libelle": "Code postal", "ocr": "codepostal", "verification": "adresse_donneur"},
+        {"cible": "adresse.city", "libelle": "Ville", "ocr": "city", "verification": "adresse_donneur"},
+        {"cible": "telephone.phone", "libelle": "Téléphone", "ocr": "phone"},
+        {"cible": "courriel.email", "libelle": "Courriel", "ocr": "courriel"},
+        {"cible": "Promesse_de_don.Date_du_don", "libelle": "Date d'acceptation du don",
+         "ocr": "Promesse_de_don.Date_du_don", "type": "date"},
+        {"cible": "Promesse_de_don.N_de_don", "libelle": "N° de carte", "ocr": "Promesse_de_don.N_de_don"},
+        {"cible": "Promesse_de_don.Devenir_souhait_:name", "libelle": "Devenir souhaité", "ocr": "Devenir_du_corps",
+         "zone": "Devenir_cremation_dispersion",
+         "choix": {"Devenir_cremation_dispersion": "Cr_mation_et_dispersion_par_le_",
+                   "Devenir_cremation_remise_cendres": "Restitution_des_cendres",
+                   "Devenir_remise_corps": "Restitution_du_corps",
+                   "Devenir_sans_volonte": "Absence de volonté particulière"}},
+        {"cible": "Promesse_de_don.Pr_venir_personne_r_f_rence_de_la_c_r_monie", "libelle": "Prévenir référent de la cérémonie", "ocr": "Ceremonie_prevenir",
+         "zone": "Ceremonie_prevenir_oui",
+         "choix": {"Ceremonie_prevenir_oui": "1", "Ceremonie_prevenir_non": "0"}},
+        {"cible": "Promesse_de_don.Souhait_lecture_nom", "libelle": "Souhait lecture nom", "ocr": "Ceremonie_nom_lu",
+         "zone": "Ceremonie_nom_lu_oui",
+         "choix": {"Ceremonie_nom_lu_oui": "1", "Ceremonie_nom_lu_non": "0"}},
+        {"cible": "Promesse_de_don.Souhiat_affichage_st_le", "libelle": "Souhait affichage stèle", "ocr": "Inscription_memorielle",
+         "zone": "Inscription_memorielle_oui",
+         "choix": {"Inscription_memorielle_oui": "1", "Inscription_memorielle_non": "0"}},
+        {"cible": "Promesse_de_don.Refus_personne_referente", "libelle": "Refus personne referente", "ocr": "Personne_referente",
+         "zone": "Referente_aucune",
+         "choix": {"Referente_aucune": "0", "Referente_designee": "1"}},
+        {"cible": "Promesse_de_don.RGPD_sign_e", "libelle": "RGPD signée", "ocr": "Signature_notice_RGPD",
+         "type": "booleen", "choix": {"true": "1", "false": "0"}}
+      ]
+    },
+    "Referent1": {
+      "libelle": "Personne de confiance 1",
+      "sous_type": "Proches",
+      "si": "Referent1_nom",
+      "relation": "a pour personne de confiance",
+      "regle_doublons": "Individual.Supervised",
+      "champs": [
+        {"cible": "last_name", "libelle": "Nom", "ocr": "Referent1_nom"},
+        {"cible": "first_name", "libelle": "Prénom", "ocr": "Referent1_prenom"},
+        {"cible": "gender_id:name", "libelle": "Genre", "ocr": "Referent1_genre", "zone": "Referent1_genre_femme",
+         "choix": {"Referent1_genre_femme": "Female", "Referent1_genre_homme": "Male", "Referent1_genre_autre": "Other"}},
+        {"cible": "adresse.street_address", "libelle": "Adresse", "ocr": "Referent1_adresse", "verification": "adresse_referent1"},
+        {"cible": "adresse.postal_code", "libelle": "Code postal", "ocr": "Referent1_codepostal", "verification": "adresse_referent1"},
+        {"cible": "adresse.city", "libelle": "Ville", "ocr": "Referent1_ville", "verification": "adresse_referent1"},
+        {"cible": "telephone.phone", "libelle": "Téléphone", "ocr": "Referent1_tel"},
+        {"cible": "courriel.email", "libelle": "Courriel", "ocr": "Referent1_courriel"}
+      ]
+    },
+    "Referent2": {
+      "libelle": "Personne de confiance 2",
+      "sous_type": "Proches",
+      "si": "Referent2_nom",
+      "relation": "a pour personne de confiance 2",
+      "regle_doublons": "Individual.Supervised",
+      "champs": [
+        {"cible": "last_name", "libelle": "Nom", "ocr": "Referent2_nom"},
+        {"cible": "first_name", "libelle": "Prénom", "ocr": "Referent2_prenom"},
+        {"cible": "gender_id:name", "libelle": "Genre", "ocr": "Referent2_genre", "zone": "Referent2_genre_femme",
+         "choix": {"Referent2_genre_femme": "Female", "Referent2_genre_homme": "Male", "Referent2_genre_autre": "Other"}},
+        {"cible": "adresse.street_address", "libelle": "Adresse", "ocr": "Referent2_adresse", "verification": "adresse_referent2"},
+        {"cible": "adresse.postal_code", "libelle": "Code postal", "ocr": "Referent2_codepostal", "verification": "adresse_referent2"},
+        {"cible": "adresse.city", "libelle": "Ville", "ocr": "Referent2_ville", "verification": "adresse_referent2"},
+        {"cible": "telephone.phone", "libelle": "Téléphone", "ocr": "Referent2_tel"},
+        {"cible": "courriel.email", "libelle": "Courriel", "ocr": "Referent2_courriel"}
+      ]
+    }
+  }
+}
