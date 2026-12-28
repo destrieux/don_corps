@@ -58,7 +58,3 @@
   </mixins>
   <upgrader>CiviMix\Schema\DonCorps\AutomaticUpgrader</upgrader>
 </extension>
-
-
-
- `entity-types-php@2`, `menu-xml@1`, `mgd-php@1`, `setting-php@1`, `smarty@1`.

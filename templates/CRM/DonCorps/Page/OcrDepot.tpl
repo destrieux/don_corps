@@ -12,10 +12,16 @@
     <h3>{ts}Déposer des formulaires scannés{/ts}</h3>
     <p>{ts}Un PDF par donneur (toutes les pages du dossier dans le même fichier, dans n'importe quel ordre).{/ts}</p>
     <input type="file" name="fichiers[]" accept="application/pdf" multiple required>
-    <button type="submit" class="crm-button"><i class="crm-i fa-upload"></i> {ts}Mettre en file d'attente{/ts}</button>
+    <button type="submit" class="crm-button"><i class="crm-i fa-upload"></i> {ts}Envoyer à la lecture{/ts}</button>
   </form>
 
-  <h3>{ts}Formulaires{/ts} {if $nbAValider}<span class="crm-ocr-badge">{$nbAValider} {ts}à valider{/ts}</span>{/if}</h3>
+  <h3>{ts}Formulaires{/ts} {if $nbAValider}<span class="crm-ocr-badge">{$nbAValider} {ts}à valider{/ts}</span>{/if}
+    <a class="button" href="{$urlActualiser}" style="float:right"><i class="crm-i fa-refresh"></i> {ts}Actualiser{/ts}</a></h3>
+  {if $enCours}
+    <p class="description"><i class="crm-i fa-spinner fa-spin"></i>
+      {ts 1=$enCours}%1 formulaire(s) en cours de lecture : la liste se met à jour toute seule.{/ts}</p>
+    {literal}<script>setTimeout(function () { window.location.href = {/literal}{$urlAutoJson}{literal}; }, 20000);</script>{/literal}
+  {/if}
   <table class="display">
     <thead>
       <tr>

@@ -76,11 +76,20 @@ use Civi\DonCorps\Install\Dedupe;               ## installation des règles de d
 ### Flux iCalendar : interception WordPress (template_redirect) 
   \Civi\DonCorps\ICal\Calendar::register();
 
-### Dessin du bonhomme des sites exploités
+
   function don_corps_civicrm_coreResourceList(&$list, $region) {
+  // Dessin du bonhomme des sites exploités
   if ($region === 'html-header') {
     Civi::resources()->addScriptFile('don_corps', 'js/schema-corps.js', 1010, 'html-header');
   }
+  // Numéros proposés au clic (n° de don, d'annulation, de décès)
+  \Civi\DonCorps\Ocr\NumerosAuto::hook_civicrm_coreResourceList($list, $region);
+
+}
+
+### utilisee pour afficher l'aide de l'OCR
+function don_corps_civicrm_buildForm($formName, &$form) {
+  \Civi\DonCorps\Ocr\AideReglages::hook_civicrm_buildForm($formName, $form);
 }
 
 
@@ -573,5 +582,9 @@ use Civi\DonCorps\Install\Dedupe;               ## installation des règles de d
 
 
   }
+
+/**
+ * Numéros proposés au clic (n° de don, d'annulation, de décès) : script chargé sur les pages CiviCRM.
+ */
 
 

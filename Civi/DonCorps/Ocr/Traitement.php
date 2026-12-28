@@ -12,17 +12,24 @@ class Traitement {
   /** Nombre maximal d'envois par passage (le serveur traite une page à la fois). */
   const ENVOIS_PAR_PASSAGE = 20;
 
-  public static function executer(): array {
+  /**
+   * Envoie les PDF en attente et récupère les lectures terminées.
+   * @param array|null $ids limiter l'envoi à ces inscriptions (dépôt depuis la page)
+   */
+  public static function executer(array $ids = NULL): array {
     $bilan = ['envoyes' => 0, 'recuperes' => 0, 'erreurs' => 0, 'en_cours' => 0];
     $client = new Client();
     $client->sante();   // lève une exception claire si le serveur est injoignable
 
     // 1. Envoi des PDF déposés
-    $aEnvoyer = InscriptionOcr::get(FALSE)
+    $q = InscriptionOcr::get(FALSE)
       ->addWhere('statut', '=', 'a_envoyer')
       ->addOrderBy('id')
-      ->setLimit(self::ENVOIS_PAR_PASSAGE)
-      ->execute();
+      ->setLimit(self::ENVOIS_PAR_PASSAGE);
+    if ($ids) {
+      $q->addWhere('id', 'IN', $ids);
+    }
+    $aEnvoyer = $q->execute();
     foreach ($aEnvoyer as $ins) {
       try {
         $tid = $client->envoyer($ins['chemin'], (string) $ins['id']);

@@ -18,6 +18,26 @@
     <access_arguments>access CiviCRM,edit all contacts</access_arguments>
   </item>
   <item>
+    <path>civicrm/don-corps/ocr/contact</path>
+    <page_callback>CRM_DonCorps_Page_OcrContact</page_callback>
+    <access_arguments>access CiviCRM,edit all contacts</access_arguments>
+  </item>
+  <item>
+    <path>civicrm/don-corps/ocr/adresse</path>
+    <page_callback>CRM_DonCorps_Page_OcrAdresse</page_callback>
+    <access_arguments>access CiviCRM,edit all contacts</access_arguments>
+  </item>
+  <item>
+    <path>civicrm/don-corps/ocr/pdf</path>
+    <page_callback>CRM_DonCorps_Page_OcrPdf</page_callback>
+    <access_arguments>access CiviCRM,edit all contacts</access_arguments>
+  </item>
+  <item>
+    <path>civicrm/don-corps/numero</path>
+    <page_callback>CRM_DonCorps_Page_Numero</page_callback>
+    <access_arguments>access CiviCRM,edit all contacts</access_arguments>
+  </item>
+  <item>
     <path>civicrm/admin/setting/don_corps_ocr</path>
     <page_callback>CRM_Admin_Form_Generic</page_callback>
     <title>Réglages de la lecture OCR</title>

@@ -14,8 +14,11 @@
         <div class="ocr-scan">
           <div class="ocr-onglets" id="ocr-onglets"></div>
           <div class="ocr-image-cadre" id="ocr-cadre">
-            <img id="ocr-image" alt="page scannée">
-            <div id="ocr-surlignage"></div>
+            {* le calque de surlignage a exactement la taille de l'image (et non du cadre qui défile) *}
+            <div class="ocr-page">
+              <img id="ocr-image" alt="page scannée">
+              <div id="ocr-surlignage"></div>
+            </div>
           </div>
         </div>
       </div>

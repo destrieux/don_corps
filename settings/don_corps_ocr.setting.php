@@ -6,6 +6,19 @@
 use CRM_DonCorps_ExtensionUtil as E;
 
 return [
+  'don_corps_ocr_actif' => [
+    'name' => 'don_corps_ocr_actif',
+    'type' => 'Boolean',
+    'html_type' => 'checkbox',
+    'default' => TRUE,
+    'add' => '6.0',
+    'title' => E::ts('Utiliser l\'OCR'),
+    'description' => E::ts('Décochée : la page des inscriptions scannées, son menu et la tâche planifiée « Lecture OCR des inscriptions » sont désactivés'),
+    'is_domain' => 1,
+    'is_contact' => 0,
+    'on_change' => ['\\Civi\\DonCorps\\Ocr\\Activation::appliquer'],
+    'settings_pages' => ['don_corps_ocr' => ['weight' => 1]],
+  ],
   'don_corps_ocr_url' => [
     'name' => 'don_corps_ocr_url',
     'type' => 'String',
@@ -31,6 +44,46 @@ return [
     'is_contact' => 0,
     'html_attributes' => ['size' => 50],
     'settings_pages' => ['don_corps_ocr' => ['weight' => 20]],
+  ],
+  'don_corps_ocr_masque_carte' => [
+    'name' => 'don_corps_ocr_masque_carte',
+    'type' => 'String',
+    'html_type' => 'text',
+    'default' => '37#AAAA-NNNNN',
+    'add' => '6.0',
+    'title' => E::ts('Format des numéros de carte'),
+    'description' => E::ts('A = chiffre de l\'année, N = chiffre du numéro, le reste est fixe. Ex. 37#AAAA-NNNNN donne 37#2024-00153'),
+    'is_domain' => 1,
+    'is_contact' => 0,
+    'html_attributes' => ['size' => 20],
+    'settings_pages' => ['don_corps_ocr' => ['weight' => 25]],
+  ],
+  'don_corps_numeros_auto' => [
+    'name' => 'don_corps_numeros_auto',
+    'type' => 'String',
+    'html_type' => 'text',
+    'default' => 'Annulation.N_annulation, Prise_en_charge_au_d_c_s.N_de_d_c_s, Promesse_de_don.N_de_don',
+    'add' => '6.0',
+    'title' => E::ts('Numéros attribués automatiquement'),
+    'description' => E::ts('Champs de la fiche contact (noms APIv4 séparés par des virgules, ex. Groupe.N_annulation, Groupe.N_deces) : au clic dans le champ vide, le numéro suivant de l\'année est proposé, au format des numéros de carte'),
+    'is_domain' => 1,
+    'is_contact' => 0,
+    'html_attributes' => ['size' => 60],
+    // pas affiché sur la page des réglages ; modifiable si besoin avec
+    // cv ev 'Civi::settings()->set("don_corps_numeros_auto", "Groupe.Champ, …");'
+  ],
+  'don_corps_ocr_compression' => [
+    'name' => 'don_corps_ocr_compression',
+    'type' => 'String',
+    'html_type' => 'select',
+    'default' => 'gris',
+    'add' => '6.0',
+    'title' => E::ts('PDF enregistré'),
+    'description' => E::ts('Allègement du PDF joint au donneur : pages refaites à 200 dpi, en niveaux de gris ou en noir et blanc (le plus léger)'),
+    'options' => ['aucune' => E::ts('Tel que scanné'), 'gris' => E::ts('200 dpi, niveaux de gris'), 'bitmap' => E::ts('200 dpi, noir et blanc')],
+    'is_domain' => 1,
+    'is_contact' => 0,
+    'settings_pages' => ['don_corps_ocr' => ['weight' => 27]],
   ],
   'don_corps_ocr_correspondance' => [
     'name' => 'don_corps_ocr_correspondance',

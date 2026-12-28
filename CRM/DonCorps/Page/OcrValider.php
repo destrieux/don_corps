@@ -11,6 +11,7 @@ use CRM_DonCorps_ExtensionUtil as E;
 class CRM_DonCorps_Page_OcrValider extends CRM_Core_Page {
 
   public function run() {
+    \Civi\DonCorps\Ocr\Activation::exiger();
     $id = CRM_Utils_Request::retrieve('id', 'Positive', $this, TRUE);
     $ins = InscriptionOcr::get(FALSE)->addWhere('id', '=', $id)->execute()->first();
     if (!$ins) {
@@ -38,8 +39,31 @@ class CRM_DonCorps_Page_OcrValider extends CRM_Core_Page {
       }
       if ($action === 'valider') {
         $donnees = json_decode((string) ($_POST['donnees'] ?? ''), TRUE) ?: [];
+        if (!empty($_POST['ajax'])) {
+          // appel depuis l'écran de validation : réponse JSON, la page ouvre la fiche du
+          // donneur dans un nouvel onglet et revient à la liste
+          try {
+            $cid = Import::importer($id, $donnees['valeurs'] ?? [], $donnees['personnes'] ?? [], $donnees['choix'] ?? []);
+            CRM_Core_Session::setStatus(E::ts('Formulaire n°%1 validé : donneur et personnes de confiance enregistrés.', [1 => $id]), '', 'success');
+            CRM_Utils_JSON::output([
+              'ok' => TRUE,
+              'url_contact' => CRM_Utils_System::url('civicrm/contact/view', "reset=1&cid=$cid", TRUE, NULL, FALSE),
+              'url_liste' => CRM_Utils_System::url('civicrm/don-corps/ocr', 'reset=1', TRUE, NULL, FALSE),
+              // PDF final (allégé, avec date / n° de carte / structure ajoutés), affiché pour contrôle
+              'url_pdf' => Import::$fichierPdf
+                ? CRM_Utils_System::url('civicrm/don-corps/ocr/pdf', 'fid=' . Import::$fichierPdf, TRUE, NULL, FALSE) : NULL,
+              'nom_pdf' => $ins['nom_fichier'] ?? NULL,
+            ]);
+          }
+          catch (\Civi\DonCorps\Ocr\DoublonsException $e) {
+            CRM_Utils_JSON::output(['ok' => FALSE, 'erreur' => $e->getMessage(), 'doublons' => $e->doublons]);
+          }
+          catch (Throwable $e) {
+            CRM_Utils_JSON::output(['ok' => FALSE, 'erreur' => $e->getMessage()]);
+          }
+        }
         try {
-          $cid = Import::importer($id, $donnees['valeurs'] ?? [], $donnees['personnes'] ?? []);
+          $cid = Import::importer($id, $donnees['valeurs'] ?? [], $donnees['personnes'] ?? [], $donnees['choix'] ?? []);
           CRM_Core_Session::setStatus(E::ts('Donneur et personnes de confiance enregistrés.'), '', 'success');
           CRM_Utils_System::redirect(CRM_Utils_System::url('civicrm/contact/view', "reset=1&cid=$cid"));
         }
@@ -62,6 +86,7 @@ class CRM_DonCorps_Page_OcrValider extends CRM_Core_Page {
       $resultat = json_decode((string) $ins['resultat'], TRUE) ?: [];
       $mapping = Correspondance::charger();
       $sections = Correspondance::preparer($resultat, $mapping);
+      Correspondance::proposer($sections, $mapping);
       $pages = [];
       foreach (glob(CRM_DonCorps_BAO_InscriptionOcr::repertoire($id) . '/page-*.jpg') ?: [] as $f) {
         $n = (int) preg_replace('/\D/', '', basename($f));
@@ -69,11 +94,6 @@ class CRM_DonCorps_Page_OcrValider extends CRM_Core_Page {
       }
       ksort($pages);
       $doublons = Import::doublons($sections, $mapping);
-      foreach ($doublons as &$liste) {
-        foreach ($liste as &$c) {
-          $c['url'] = CRM_Utils_System::url('civicrm/contact/view', "reset=1&cid={$c['id']}");
-        }
-      }
       Civi::resources()
         ->addVars('donCorpsOcr', [
           'sections' => array_values($sections),
@@ -83,6 +103,9 @@ class CRM_DonCorps_Page_OcrValider extends CRM_Core_Page {
           'saisies' => $saisies ?? NULL,
           'formulaire' => $resultat['formulaire'] ?? NULL,
           'incertains' => $resultat['incertains'] ?? [],
+          'url_adresse' => CRM_Utils_System::url('civicrm/don-corps/ocr/adresse', NULL, FALSE, NULL, FALSE),
+          'url_contact' => CRM_Utils_System::url('civicrm/don-corps/ocr/contact', NULL, FALSE, NULL, FALSE),
+          'url_action' => CRM_Utils_System::url('civicrm/don-corps/ocr/valider', "id=$id", FALSE, NULL, FALSE),
         ])
         ->addScriptFile(E::LONG_NAME, 'js/ocr_valider.js')
         ->addStyleFile(E::LONG_NAME, 'css/ocr_valider.css');

@@ -1,10 +1,11 @@
 .don-corps-ocr-valider .ocr-colonnes { display: flex; gap: 20px; align-items: flex-start; }
 .don-corps-ocr-valider .ocr-champs { flex: 0 0 44%; max-height: 82vh; overflow-y: auto; padding-right: 6px; }
 .don-corps-ocr-valider .ocr-scan { flex: 1; position: sticky; top: 10px; }
-.don-corps-ocr-valider .ocr-image-cadre { position: relative; max-height: 78vh; overflow-y: auto; border: 1px solid #ccc; }
+.don-corps-ocr-valider .ocr-image-cadre { max-height: 78vh; overflow-y: auto; border: 1px solid #ccc; }
+.don-corps-ocr-valider .ocr-page { position: relative; line-height: 0; }
 .don-corps-ocr-valider #ocr-image { width: 100%; display: block; }
-.don-corps-ocr-valider #ocr-surlignage { position: absolute; inset: 0; pointer-events: none; }
-.don-corps-ocr-valider .ocr-boite { position: absolute; border: 3px solid #e67e22; background: rgba(230, 126, 34, .15); border-radius: 3px; }
+.don-corps-ocr-valider #ocr-surlignage { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+.don-corps-ocr-valider .ocr-boite { position: absolute; box-sizing: border-box; border: 3px solid #e67e22; background: rgba(230, 126, 34, .15); border-radius: 3px; }
 .don-corps-ocr-valider .ocr-onglet.actif { font-weight: bold; text-decoration: underline; }
 .don-corps-ocr-valider .ocr-bandeau { background: #f3f6f9; padding: 8px 10px; margin-bottom: 10px; border-left: 4px solid #3b7bbf; }
 .don-corps-ocr-valider .ocr-alerte { color: #b9550b; font-weight: bold; }
@@ -21,3 +22,19 @@
 .don-corps-ocr-valider .ocr-notes { grid-column: 2; margin: 0; padding-left: 16px; font-size: .85em; color: #7a4a12; }
 .don-corps-ocr-valider .ocr-non-enreg { font-size: .75em; background: #ddd; color: #555; border-radius: 3px; padding: 0 4px; }
 .don-corps-ocr-valider .ocr-boutons { margin-top: 12px; }
+.don-corps-ocr-valider .ocr-verif-adresse { grid-column: 2; font-size: .9em; }
+.don-corps-ocr-valider .ocr-verif-adresse .crm-button { margin-top: 4px; }
+.don-corps-ocr-valider .ocr-ok { color: #2e7d32; font-weight: bold; }
+.don-corps-ocr-valider .ocr-notes-auto:empty { display: none; }
+.don-corps-ocr-valider .ocr-doublons.ocr-a-choisir { border: 2px solid #e67e22; padding: 6px; border-radius: 4px; }
+.don-corps-ocr-valider .ocr-comparaison { grid-column: 2; background: #fff8dc; border-left: 4px solid #d4a017; padding: 4px 8px; font-size: .9em; }
+.don-corps-ocr-valider .ocr-base-titre { color: #6b5400; }
+.don-corps-ocr-valider .ocr-base { font-weight: bold; white-space: pre-wrap; }
+.don-corps-ocr-valider .ocr-choix { display: flex; flex-wrap: nowrap; gap: 6px; margin-top: 4px; }
+.don-corps-ocr-valider .ocr-choix-btn { width: auto; padding: 4px 10px; border: 1px solid #b0a070; border-radius: 4px;
+  background: #fff; color: #333; cursor: pointer; font-size: .95em; }
+.don-corps-ocr-valider .ocr-choix-btn:hover { background: #f3ecd0; }
+.don-corps-ocr-valider .ocr-choix-btn.actif { background: #2c6fbb; border-color: #2c6fbb; color: #fff; font-weight: bold; }
+.don-corps-ocr-valider .ocr-choix-btn.actif::before { content: "✓ "; }
+.don-corps-ocr-valider .ocr-section.ocr-ignoree .ocr-champ { opacity: .45; }
+.don-corps-ocr-valider .ocr-section.ocr-ignoree .ocr-champ.ocr-incertain { background: none; border-left-color: transparent; }

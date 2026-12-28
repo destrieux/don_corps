@@ -33,7 +33,12 @@ class Client {
   public function envoyer(string $chemin, string $reference = ''): string {
     $r = $this->json($this->http->post('travaux', [
       'body' => fopen($chemin, 'rb'),
-      'headers' => ['Content-Type' => 'application/pdf', 'X-Reference' => $reference],
+      'headers' => [
+        'Content-Type' => 'application/pdf',
+        'X-Reference' => $reference,
+        // format attendu du numéro de carte (réglage), appliqué par le service OCR
+        'X-Masque-Carte' => (string) \Civi::settings()->get('don_corps_ocr_masque_carte'),
+      ],
     ]), [201]);
     return $r['id'];
   }
@@ -48,6 +53,22 @@ class Client {
     $r = $this->http->get('travaux/' . rawurlencode($id) . '/pages/' . $page);
     if ($r->getStatusCode() !== 200) {
       throw new \CRM_Core_Exception("Page $page indisponible (HTTP {$r->getStatusCode()})");
+    }
+    return (string) $r->getBody();
+  }
+
+  /**
+   * Fait écrire des textes sur le PDF par le service OCR, aux emplacements des zones.
+   * @param array $textes [["page_scan", "matrice", "dpi", "boite", "texte"], ...]
+   * @return string le PDF modifié
+   */
+  public function tamponner(string $pdf, array $textes, string $compression = 'aucune', int $dpi = 200): string {
+    $r = $this->http->post('tampon', ['json' => [
+      'pdf' => base64_encode($pdf), 'textes' => $textes, 'compression' => $compression, 'dpi' => $dpi,
+    ]]);
+    if ($r->getStatusCode() !== 200) {
+      $d = json_decode((string) $r->getBody(), TRUE);
+      throw new \CRM_Core_Exception('Service OCR : ' . ($d['erreur'] ?? 'HTTP ' . $r->getStatusCode()));
     }
     return (string) $r->getBody();
   }
