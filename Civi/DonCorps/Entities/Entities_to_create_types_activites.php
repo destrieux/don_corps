@@ -1,7 +1,7 @@
 <?php
 use CRM_DonCorps_ExtensionUtil as E;
 
-// Option values du groupe activity_type, exportées le 2026-12-22 10:32
+// Option values du groupe activity_type, exportées le 2026-12-28 13:44
 return [
   [
     'entity' => 'OptionValue',
@@ -109,6 +109,14 @@ return [
       'option_group_id:name' => 'activity_type',
       'name' => 'event_message_sent',
       'label' => E::ts('Event Message sent'),
+    ],
+  ],
+  [
+    'entity' => 'OptionValue',
+    'values' => [
+      'option_group_id:name' => 'activity_type',
+      'name' => 'Formulaire d\'inscription don du corps (lecture OCR)',
+      'label' => E::ts('Formulaire d\'inscription don du corps (lecture OCR)'),
     ],
   ],
 ];

@@ -16,7 +16,7 @@ class Traitement {
    * Envoie les PDF en attente et récupère les lectures terminées.
    * @param array|null $ids limiter l'envoi à ces inscriptions (dépôt depuis la page)
    */
-  public static function executer(array $ids = NULL): array {
+  public static function executer(?array $ids = NULL): array {
     $bilan = ['envoyes' => 0, 'recuperes' => 0, 'erreurs' => 0, 'en_cours' => 0];
     $client = new Client();
     $client->sante();   // lève une exception claire si le serveur est injoignable

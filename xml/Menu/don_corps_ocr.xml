@@ -40,7 +40,7 @@
   <item>
     <path>civicrm/admin/setting/don_corps_ocr</path>
     <page_callback>CRM_Admin_Form_Generic</page_callback>
-    <title>Réglages de la lecture OCR</title>
+    <title>Réglages extension don du corps</title>
     <access_arguments>administer CiviCRM</access_arguments>
   </item>
 </menu>

@@ -26,9 +26,9 @@ class CRM_DonCorps_Page_OcrValider extends CRM_Core_Page {
       }
       $action = CRM_Utils_Request::retrieve('action_ocr', 'String');
       if ($action === 'rejeter') {
-        InscriptionOcr::update(FALSE)->addWhere('id', '=', $id)->setValues(['statut' => 'rejete'])->execute();
-        CRM_DonCorps_BAO_InscriptionOcr::nettoyer($id, TRUE);
-        CRM_Core_Session::setStatus(E::ts('Formulaire rejeté et supprimé.'), '', 'success');
+        // seule la ligne « Rejeté » reste comme trace : valeurs lues, PDF et pages sont effacés
+        CRM_DonCorps_BAO_InscriptionOcr::rejeter($id);
+        CRM_Core_Session::setStatus(E::ts('Formulaire rejeté : le PDF et les valeurs lues sont supprimés.'), '', 'success');
         CRM_Utils_System::redirect($retour);
       }
       if ($action === 'relancer') {

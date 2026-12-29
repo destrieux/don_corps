@@ -17,7 +17,7 @@ return [
           'access CiviEvent',
         ],
         'has_separator' => NULL,
-        'weight' => 51,
+        'weight' => 52,
       ],
       'match' => ['name', 'domain_id'],
     ],

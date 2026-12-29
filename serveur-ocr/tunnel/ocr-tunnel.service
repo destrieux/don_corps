@@ -1,0 +1,18 @@
+# Tunnel SSH permanent vers le service OCR (/etc/systemd/system/ocr-tunnel.service, serveur CiviCRM Linux).
+# MODÈLE : ne pas y écrire de valeurs. CiviCRM le remplit d'après les Réglages de la lecture OCR ;
+# les commandes d'installation sont affichées sur cette page.
+[Unit]
+Description=Tunnel SSH vers le service OCR
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/local/sbin/ocr-tunnel.sh "FICHIER_ETAT" -N -p PORT_SSH -i /etc/ocr-tunnel/id_ed25519 \
+  -o UserKnownHostsFile=/etc/ocr-tunnel/known_hosts -o StrictHostKeyChecking=yes \
+  -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 \
+  -L 127.0.0.1:8765:127.0.0.1:8765 tunnel-ocr@SERVEUR_OCR
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

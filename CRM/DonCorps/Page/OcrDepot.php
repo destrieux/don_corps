@@ -11,6 +11,10 @@ class CRM_DonCorps_Page_OcrDepot extends CRM_Core_Page {
     \Civi\DonCorps\Ocr\Activation::exiger();
     CRM_Utils_System::setTitle(E::ts('Inscriptions scannées (OCR)'));
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+      if (isset($_POST['supprimer'])) {
+        $this->supprimer((int) $_POST['supprimer']);
+        CRM_Utils_System::redirect(CRM_Utils_System::url('civicrm/don-corps/ocr', 'reset=1'));
+      }
       $ids = $this->traiterEnvoi();
       if ($ids) {
         // envoi immédiat au service OCR, sans attendre le passage du cron
@@ -27,10 +31,11 @@ class CRM_DonCorps_Page_OcrDepot extends CRM_Core_Page {
     $this->assign('urlDepot', CRM_Utils_System::url('civicrm/don-corps/ocr'));
     $this->assign('statuts', CRM_DonCorps_BAO_InscriptionOcr::statuts());
 
+    CRM_DonCorps_BAO_InscriptionOcr::purger();
+
     $lignes = InscriptionOcr::get(FALSE)
       ->addSelect('id', 'statut', 'nom_fichier', 'modele', 'nb_incertains', 'erreur',
         'created_date', 'contact_id', 'contact_id.display_name', 'created_id.display_name')
-      ->addClause('OR', ['statut', '!=', 'valide'], ['modified_date', '>', date('Y-m-d H:i:s', strtotime('-30 days'))])
       ->addOrderBy('id', 'DESC')
       ->setLimit(200)
       ->execute();
@@ -42,6 +47,7 @@ class CRM_DonCorps_Page_OcrDepot extends CRM_Core_Page {
       $liste[] = $l;
     }
     $this->assign('liste', $liste);
+    $this->assign('joursConservation', CRM_DonCorps_BAO_InscriptionOcr::JOURS_CONSERVATION);
     $this->assign('nbAValider', count(array_filter($liste, fn($l) => $l['statut'] === 'a_valider')));
     $this->assign('configure', (bool) Civi::settings()->get('don_corps_ocr_url'));
     $this->assign('urlReglages', CRM_Utils_System::url('civicrm/admin/setting/don_corps_ocr', 'reset=1'));
@@ -66,6 +72,40 @@ class CRM_DonCorps_Page_OcrDepot extends CRM_Core_Page {
           [1 => $e->getMessage()]), '', 'alert');
       }
     }
+  }
+
+  /**
+   * Bouton « Supprimer » : efface l'inscription scannée, ses fichiers et, s'il est encore en
+   * cours, le travail sur le serveur OCR. Aucun contact n'est touché ; les inscriptions validées
+   * ou rejetées restent comme trace.
+   */
+  private function supprimer(int $id): void {
+    if (!CRM_Core_Key::validate(CRM_Utils_Request::retrieve('qfKey', 'String'), self::class)) {
+      CRM_Core_Session::setStatus(E::ts('Formulaire expiré, recommencez.'), '', 'error');
+      return;
+    }
+    $ins = InscriptionOcr::get(FALSE)->addSelect('id', 'statut', 'nom_fichier', 'travail_id')
+      ->addWhere('id', '=', $id)->execute()->first();
+    if (!$ins) {
+      CRM_Core_Session::setStatus(E::ts('Cette inscription n\'existe plus.'), '', 'alert');
+      return;
+    }
+    if (in_array($ins['statut'], ['valide', 'rejete'], TRUE)) {
+      CRM_Core_Session::setStatus(E::ts('Cette inscription est déjà validée ou rejetée : elle ne peut pas être supprimée.'), '', 'error');
+      return;
+    }
+    InscriptionOcr::delete(FALSE)->addWhere('id', '=', $id)->execute();
+    CRM_DonCorps_BAO_InscriptionOcr::nettoyer($id, TRUE);
+    if ($ins['statut'] === 'envoye' && $ins['travail_id']) {
+      try {
+        (new \Civi\DonCorps\Ocr\Client())->supprimer($ins['travail_id']);
+      }
+      catch (Throwable $e) {
+        // serveur injoignable : il efface lui-même les travaux de plus de 7 jours
+        Civi::log()->warning('don_corps : travail OCR non effacé sur le serveur : ' . $e->getMessage());
+      }
+    }
+    CRM_Core_Session::setStatus(E::ts('Formulaire « %1 » supprimé.', [1 => htmlspecialchars((string) $ins['nom_fichier'])]), '', 'success');
   }
 
   private function traiterEnvoi(): array {

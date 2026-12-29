@@ -15,7 +15,7 @@ return [
         'icon' => 'crm-i fa-heart-o',
         'permission' => ['access CiviCRM'],
         'permission_operator' => 'AND',
-        'weight' => 65,
+        'weight' => 66,
       ],
       'match' => ['name', 'domain_id'],
     ],

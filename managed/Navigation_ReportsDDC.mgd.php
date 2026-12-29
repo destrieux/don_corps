@@ -17,7 +17,7 @@ return [
           'access CiviReport',
         ],
         'has_separator' => NULL,
-        'weight' => 110,
+        'weight' => 111,
       ],
       'match' => ['name', 'domain_id'],
     ],

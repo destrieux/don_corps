@@ -15,7 +15,7 @@ return [
         'contact_sub_type' => [
           'Demandeur_d_information',
         ],
-        'weight' => 1,
+        'weight' => 4,
         'blocks' => [
           [
             [

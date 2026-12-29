@@ -110,6 +110,7 @@ return [
       'values' => [
         'uf_group_id.name' => 'Type_de_contact_23',
         'field_name' => 'birth_date',
+        'is_active' => FALSE,
         'label' => E::ts('Date de naissance'),
         'field_type' => 'Individual',
       ],
@@ -125,6 +126,7 @@ return [
       'values' => [
         'uf_group_id.name' => 'Type_de_contact_23',
         'field_name:name' => 'Compl_m_nt_tat_civil.Ville_de_naissance',
+        'is_active' => FALSE,
         'label' => E::ts('Ville de naissance'),
         'field_type' => 'Contact',
       ],

@@ -1,0 +1,6 @@
+# Bibliothèques Python du service OCR (installées par installer.sh dans /opt/ocr-don-corps/env)
+pillow
+numpy
+opencv-python-headless
+pypdf>=5
+reportlab

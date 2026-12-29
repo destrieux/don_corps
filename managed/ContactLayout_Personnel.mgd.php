@@ -12,7 +12,7 @@ return [
       'values' => [
         'label' => E::ts('Personnel'),
         'contact_type' => 'Individual',
-        'weight' => 4,
+        'weight' => 3,
         'blocks' => [
           [
             [

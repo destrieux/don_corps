@@ -14,7 +14,7 @@ class Numerotation {
    * déjà attribué cette année dans le champ $champ, plus un.
    * Ex. format 37#AAAA-NNNNN, dernier attribué 37#2026-00011 -> 37#2026-00012.
    */
-  public static function prochain(string $masque, string $champ, int $annee = NULL): ?string {
+  public static function prochain(string $masque, string $champ, ?int $annee = NULL): ?string {
     $annee = (string) ($annee ?? (int) date('Y'));
     $nbA = substr_count($masque, 'A');
     $nbN = substr_count($masque, 'N');

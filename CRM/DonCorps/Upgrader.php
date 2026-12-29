@@ -9,6 +9,8 @@ use Civi\DonCorps\Entities\InstallEntities;     ## création des entités
 use Civi\DonCorps\Install\InstallProfile;       ## installation des profils depuis managed/UFGroup...mgd.php.disable
 use Civi\DonCorps\Install\SearchUpdateTag;
 use Civi\DonCorps\Install\CiviRules;            ## gestion des rules
+use Civi\DonCorps\Install\Dedupe;               ## installation des règles de dédoubonage
+
 
 // Crée ou met à jour les entités des fichiers .mgd.php
 
@@ -221,9 +223,24 @@ class CRM_DonCorps_Upgrader extends \CRM_Extension_Upgrader_Base {
   }
 
   public function upgrade_2044(): bool {
-    $this->ctx->log->info('Table civicrm_inscription_ocr');
-    E::schema()->createEntityTable('schema/InscriptionOcr.entityType.php');
-    return TRUE;
+     $vers_msg="** UPGRADE 2044 : ";
+    //$this->ctx->log->info('Table civicrm_inscription_ocr');
+    //E::schema()->createEntityTable('schema/InscriptionOcr.entityType.php');
+    //return TRUE;
+
+//    if (!CRM_Core_DAO::checkTableExists('Table civicrm_inscription_ocr')) {
+//      E::schema()->createEntityTable('schema/InscriptionOcr.entityType.php');
+//      $msg=$vers_msg." Création/MAJ de la table civicrm_inscription_ocr";
+//      \Civi::log()->info("don_corps : ".$msg);
+//    }
+
+    $msg=$vers_msg.' Reglage des règles de dédoublonage';
+      \Civi::log()->info("don_corps : ".$msg);
+      Dedupe::install();
+      return TRUE;
   }
+
+
+
 
 }

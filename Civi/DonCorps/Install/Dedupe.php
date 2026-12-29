@@ -14,8 +14,32 @@ use CRM_DonCorps_ExtensionUtil as E;
  * - Supervised   : lancée lors d'une création depuis l'interface ;
  * - Unsupervised : lancée lors d'une création en ligne ou d'un import ;
  * - General      : disponible pour une recherche de doublons manuelle.
+ *
+ * Un doublon est signalé quand la somme des poids des champs identiques
+ * atteint le seuil du groupe de règles.
  */
 class Dedupe {
+
+  /**
+   * Champs natifs utilisables dans les règles : nom => [table, colonne].
+   *
+   * Un nom absent de cette liste est cherché parmi les champs personnalisés.
+   */
+  private const NATIVE_FIELDS = [
+    'first_name' => ['civicrm_contact', 'first_name'],
+    'middle_name' => ['civicrm_contact', 'middle_name'],
+    'last_name' => ['civicrm_contact', 'last_name'],
+    'birth_date' => ['civicrm_contact', 'birth_date'],
+    'gender_id' => ['civicrm_contact', 'gender_id'],
+    'external_identifier' => ['civicrm_contact', 'external_identifier'],
+    'organization_name' => ['civicrm_contact', 'organization_name'],
+    'email' => ['civicrm_email', 'email'],
+    // phone_numeric ne garde que les chiffres : la mise en forme est ignorée
+    'phone' => ['civicrm_phone', 'phone_numeric'],
+    'street_address' => ['civicrm_address', 'street_address'],
+    'postal_code' => ['civicrm_address', 'postal_code'],
+    'city' => ['civicrm_address', 'city'],
+  ];
 
   /**
    * Installe toutes les règles de dédoublonnage de don_corps.
@@ -23,36 +47,33 @@ class Dedupe {
   public static function install(): void {
     // Les règles existantes passent en "General", les nôtres prennent ensuite
     // les usages Supervised / Unsupervised
-    self::setAllGeneral(['Individual', 'Organization']); // self = alias pour la classe
+    self::setAllGeneral(['Individual', 'Organization']);
 
-    // Individus : n° de don, d'annulation ou de décès
-    
-    // $individualFields 
-    // self::class, 'customField'], : appel de la méthode customfield 
-    //                                avec un tableau contenant les champs utilisés par la règle
-    //                                retourne les noms de table et de colonne de ces champs pour le système courant
-    //
-    //          par exemple : 
-    //              ['civicrm_value_annulation_12', 'n_annulation_45'],
-    //              ['civicrm_value_promesse_3',    'n_de_don_7'],
-    //              ['civicrm_value_deces_5',       'n_de_d_c_s_19'],
-    //
-    $individualFields = array_map(
-      [self::class, 'customField'],
-      ['N_annulation', 'N_de_don', 'N_de_d_c_s']
-    );
-
-    // saveRuleGroup crée le groupe de règles, le vide et recrée les règles de ce groupe
+    // Individus (seuil 10) : un seul numéro identique (don, annulation ou décès),
+    // ou nom + prénom + date de naissance identiques (4 + 3 + 3)
+    $individualFields = [
+      self::field('N_annulation', 10),
+      self::field('N_de_don', 10),
+      self::field('N_de_d_c_s', 10),
+    ];
     self::saveRuleGroup('num_don_annulation_deces', 'Individual', 'Supervised', 10,
-      E::ts('num don ou annulation ou deces (supervisée)'), $individualFields);
-
+      E::ts('num don, annulation ou deces (supervisée)'), $individualFields);
     self::saveRuleGroup('numeros_don_annulation_dc_2', 'Individual', 'Unsupervised', 10,
-      E::ts('num don ou annulation ou deces (automatique)'), $individualFields);
+      E::ts('num don, annulation ou deces (automatique)'), $individualFields);
 
-    // Organisations : nom et courriel
+    $individualFields = [
+      self::field("first_name", 10),
+      self::field('N_de_don', 20),
+      self::field('last_name', 10),
+    ];
+    self::saveRuleGroup('Nom_Prenon_num_inscription', 'Individual', 'General', 15,
+      E::ts('Nom Prenon num inscription'), $individualFields);
+
+
+    // Organisations (seuil 20) : nom ou courriel identique
     $organizationFields = [
-      ['civicrm_contact', 'organization_name'],
-      ['civicrm_email', 'email'],
+      self::field('organization_name', 20),
+      self::field('email', 20),
     ];
     self::saveRuleGroup('OrganizationSupervised', 'Organization', 'Supervised', 20,
       E::ts('Nom ou courriel (supervisée)'), $organizationFields);
@@ -76,12 +97,13 @@ class Dedupe {
   /**
    * Crée ou met à jour un groupe de règles, puis remplace ses règles.
    *
-   * @param array $fields Liste de [table, colonne]
+   * @param array $fields Liste de [table, colonne] ou [table, colonne, poids]
+   * @param int $defaultWeight Poids des règles qui n'en précisent pas
    * @return int id du groupe de règles
    */
   public static function saveRuleGroup(string $name, string $contactType, string $used,
                                        int $threshold, string $title, array $fields,
-                                       int $weight = 10): int {
+                                       int $defaultWeight = 10): int {
     $groupId = civicrm_api4('DedupeRuleGroup', 'save', [
       'records' => [[
         'name' => $name,
@@ -101,12 +123,12 @@ class Dedupe {
     ]);
 
     $rules = [];
-    foreach ($fields as [$table, $column]) {
+    foreach ($fields as $field) {
       $rules[] = [
         'dedupe_rule_group_id' => $groupId,
-        'rule_table' => $table,
-        'rule_field' => $column,
-        'rule_weight' => $weight,
+        'rule_table' => $field[0],
+        'rule_field' => $field[1],
+        'rule_weight' => $field[2] ?? $defaultWeight,
       ];
     }
     civicrm_api4('DedupeRule', 'save', [
@@ -114,19 +136,41 @@ class Dedupe {
       'checkPermissions' => FALSE,
     ]);
 
-    $list = implode(', ', array_map(fn($f) => "$f[0].$f[1]", $fields));
+    $list = implode(', ', array_map(
+      fn($r) => "{$r['rule_table']}.{$r['rule_field']} (poids {$r['rule_weight']})",
+      $rules
+    ));
     \Civi::log()->info("don_corps : dédoublonnage $name (id $groupId, $used, seuil $threshold) : $list");
 
     return $groupId;
   }
 
   /**
-   * Table et colonne d'un champ personnalisé, à partir de son nom.
+   * Table, colonne et poids d'un champ natif ou personnalisé, à partir de son nom.
    *
-   * @return array [table, colonne]
+   * Si un champ personnalisé porte le nom d'un champ natif, le natif est
+   * retenu : appeler alors customField() directement.
+   *
+   * @param int|null $weight Poids de la règle (NULL : poids par défaut du groupe)
+   * @return array [table, colonne, poids]
+   * @throws \CRM_Core_Exception si le champ n'est ni natif ni personnalisé
+   */
+  public static function field(string $name, ?int $weight = NULL): array {
+    if (isset(self::NATIVE_FIELDS[$name])) {
+      [$table, $column] = self::NATIVE_FIELDS[$name];
+      return [$table, $column, $weight];
+    }
+    return self::customField($name, $weight);
+  }
+
+  /**
+   * Table, colonne et poids d'un champ personnalisé, à partir de son nom.
+   *
+   * @param int|null $weight Poids de la règle (NULL : poids par défaut du groupe)
+   * @return array [table, colonne, poids]
    * @throws \CRM_Core_Exception si le champ n'existe pas
    */
-  public static function customField(string $name): array {
+  public static function customField(string $name, ?int $weight = NULL): array {
     $field = civicrm_api4('CustomField', 'get', [
       'select' => ['column_name', 'custom_group_id.table_name'],
       'where' => [['name', '=', $name]],
@@ -134,9 +178,10 @@ class Dedupe {
     ])->first();
 
     if (!$field) {
-      throw new \CRM_Core_Exception("don_corps : champ personnalisé '$name' introuvable pour le dédoublonnage");
+      throw new \CRM_Core_Exception("don_corps : champ '$name' introuvable pour le dédoublonnage");
     }
-    return [$field['custom_group_id.table_name'], $field['column_name']];
+    return [$field['custom_group_id.table_name'], $field['column_name'], $weight];
   }
 
 }
+

@@ -10,6 +10,7 @@ function civicrm_api3_job_don_corps_ocr($params) {
   if (!\Civi\DonCorps\Ocr\Activation::actif()) {
     return civicrm_api3_create_success(['message' => 'OCR désactivé dans les réglages'], $params, 'Job', 'don_corps_ocr');
   }
+  CRM_DonCorps_BAO_InscriptionOcr::purger();
   try {
     $bilan = \Civi\DonCorps\Ocr\Traitement::executer();
   }

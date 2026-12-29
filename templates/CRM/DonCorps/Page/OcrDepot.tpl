@@ -17,6 +17,7 @@
 
   <h3>{ts}Formulaires{/ts} {if $nbAValider}<span class="crm-ocr-badge">{$nbAValider} {ts}à valider{/ts}</span>{/if}
     <a class="button" href="{$urlActualiser}" style="float:right"><i class="crm-i fa-refresh"></i> {ts}Actualiser{/ts}</a></h3>
+  <p class="description">{ts 1=$joursConservation}Chaque formulaire est effacé automatiquement %1 jours après son dépôt, même s'il n'est pas validé. Les contacts créés et le PDF joint à leur fiche sont conservés.{/ts}</p>
   {if $enCours}
     <p class="description"><i class="crm-i fa-spinner fa-spin"></i>
       {ts 1=$enCours}%1 formulaire(s) en cours de lecture : la liste se met à jour toute seule.{/ts}</p>
@@ -45,6 +46,12 @@
           {elseif $l.statut eq 'erreur'}
             <a href="{$l.url_valider}">{ts}Détails{/ts}</a>
           {/if}
+          {if $l.statut neq 'valide' and $l.statut neq 'rejete'}
+            <form method="post" action="{$urlDepot}" class="crm-ocr-supprimer" data-nom="{$l.nom_fichier|escape}">
+              <input type="hidden" name="qfKey" value="{$qfKey}">
+              <button type="submit" name="supprimer" value="{$l.id}" class="crm-button"><i class="crm-i fa-trash"></i> {ts}Supprimer{/ts}</button>
+            </form>
+          {/if}
         </td>
       </tr>
     {foreachelse}
@@ -54,7 +61,18 @@
   </table>
 </div>
 {literal}
+<script>
+  document.querySelectorAll('.crm-ocr-supprimer').forEach(function (f) {
+    f.addEventListener('submit', function (e) {
+      if (!window.confirm('Supprimer définitivement le formulaire « ' + f.dataset.nom + ' » et sa lecture ?')) {
+        e.preventDefault();
+      }
+    });
+  });
+</script>
 <style>
+  .don-corps-ocr td .button, .don-corps-ocr td .crm-button { float: none; display: inline-block; vertical-align: middle; margin: 0; }
+  .don-corps-ocr .crm-ocr-supprimer { display: inline-block; vertical-align: middle; margin: 0; }
   .don-corps-ocr .crm-ocr-badge { background: #c0392b; color: #fff; border-radius: 10px; padding: 1px 8px; font-size: .8em; }
   .don-corps-ocr tr.crm-ocr-a_valider td { font-weight: bold; }
   .don-corps-ocr tr.crm-ocr-erreur td { color: #a94442; }

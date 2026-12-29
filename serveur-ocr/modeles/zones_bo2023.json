@@ -1,0 +1,610 @@
+{
+  "nom": "BO 2023 (national)",
+  "ref_largeur": 1654,
+  "ref_hauteur": 2339,
+  "references": {
+    "1": "bo-1.png",
+    "2": "bo-2.png",
+    "3": "ref-3.png"
+  },
+  "adresses": [
+    {
+      "nom": "adresse_donneur",
+      "rue": "adresse",
+      "code_postal": "codepostal",
+      "ville": "city"
+    },
+    {
+      "nom": "adresse_referent1",
+      "rue": "Referent1_adresse",
+      "code_postal": "Referent1_codepostal",
+      "ville": "Referent1_ville"
+    },
+    {
+      "nom": "adresse_referent2",
+      "rue": "Referent2_adresse",
+      "code_postal": "Referent2_codepostal",
+      "ville": "Referent2_ville"
+    }
+  ],
+  "zones": {
+    "Promesse_de_don.Date_du_don": {
+      "page": 1,
+      "boite": [
+        665,
+        1712,
+        805,
+        1790
+      ],
+      "type": "date",
+      "indice": "date d'acceptation du don, les barres obliques sont imprimées"
+    },
+    "Promesse_de_don.N_de_don": {
+      "page": 1,
+      "boite": [
+        1005,
+        1712,
+        1560,
+        1790
+      ],
+      "type": "chiffres",
+      "indice": "numéro de carte, sous la forme année-numéro (ex. 2024-00153), éventuellement précédé de 37# ; ne recopie pas 37#",
+      "prefixe": "37#",
+      "annee_selon": "Promesse_de_don.Date_du_don",
+      "tolerance_annee": 1,
+      "chiffres_numero": 5
+    },
+    "Nom_marital": {
+      "page": 2,
+      "boite": [
+        145,
+        362,
+        790,
+        428
+      ],
+      "type": "nom",
+      "indice": "la ligne contient le nom puis le prénom, réponds sous la forme NOM Prénom",
+      "nom_prenom": {
+        "nom": "last_name",
+        "prenom": "first_name"
+      },
+      "genre_selon": "DonneurSexe"
+    },
+    "Nom_naissance": {
+      "page": 2,
+      "boite": [
+        334,
+        435,
+        780,
+        475
+      ],
+      "type": "nom",
+      "defaut": "last_name"
+    },
+    "DonneurSexe_femme": {
+      "page": 2,
+      "boite": [
+        234,
+        498,
+        249,
+        513
+      ],
+      "type": "case",
+      "groupe": "DonneurSexe"
+    },
+    "DonneurSexe_homme": {
+      "page": 2,
+      "boite": [
+        356,
+        498,
+        371,
+        513
+      ],
+      "type": "case",
+      "groupe": "DonneurSexe"
+    },
+    "DonneurSexe_autre": {
+      "page": 2,
+      "boite": [
+        504,
+        498,
+        519,
+        513
+      ],
+      "type": "case",
+      "groupe": "DonneurSexe"
+    },
+    "birth_date": {
+      "page": 2,
+      "boite": [
+        180,
+        525,
+        420,
+        575
+      ],
+      "type": "date"
+    },
+    "Compl_m_nt_tat_civil.Ville_de_naissance": {
+      "page": 2,
+      "type": "commune",
+      "format": "majuscules",
+      "boites": [
+        [
+          440,
+          522,
+          790,
+          575
+        ],
+        [
+          145,
+          555,
+          560,
+          598
+        ]
+      ]
+    },
+    "adresse": {
+      "page": 2,
+      "boite": [
+        150,
+        592,
+        780,
+        735
+      ],
+      "type": "texte"
+    },
+    "codepostal": {
+      "page": 2,
+      "boite": [
+        285,
+        732,
+        780,
+        782
+      ],
+      "type": "chiffres"
+    },
+    "city": {
+      "page": 2,
+      "boite": [
+        198,
+        778,
+        780,
+        828
+      ],
+      "type": "texte",
+      "format": "majuscules"
+    },
+    "phone": {
+      "page": 2,
+      "boite": [
+        175,
+        825,
+        780,
+        875
+      ],
+      "type": "chiffres",
+      "format": "telephone"
+    },
+    "courriel": {
+      "page": 2,
+      "boite": [
+        232,
+        882,
+        780,
+        936
+      ],
+      "type": "courriel",
+      "comparer_avec": {
+        "nom": "last_name",
+        "prenom": "first_name"
+      }
+    },
+    "Devenir_cremation_dispersion": {
+      "page": 2,
+      "boite": [
+        843,
+        395,
+        865,
+        417
+      ],
+      "type": "case",
+      "groupe": "Devenir_du_corps"
+    },
+    "Devenir_cremation_remise_cendres": {
+      "page": 2,
+      "boite": [
+        843,
+        554,
+        865,
+        576
+      ],
+      "type": "case",
+      "groupe": "Devenir_du_corps"
+    },
+    "Devenir_remise_corps": {
+      "page": 2,
+      "boite": [
+        843,
+        713,
+        865,
+        735
+      ],
+      "type": "case",
+      "groupe": "Devenir_du_corps"
+    },
+    "Devenir_sans_volonte": {
+      "page": 2,
+      "boite": [
+        843,
+        839,
+        865,
+        861
+      ],
+      "type": "case",
+      "groupe": "Devenir_du_corps"
+    },
+    "Ceremonie_prevenir_oui": {
+      "page": 2,
+      "boite": [
+        844,
+        1150,
+        859,
+        1165
+      ],
+      "type": "case",
+      "groupe": "Ceremonie_prevenir"
+    },
+    "Ceremonie_prevenir_non": {
+      "page": 2,
+      "boite": [
+        964,
+        1150,
+        979,
+        1165
+      ],
+      "type": "case",
+      "groupe": "Ceremonie_prevenir"
+    },
+    "Ceremonie_nom_lu_oui": {
+      "page": 2,
+      "boite": [
+        844,
+        1250,
+        859,
+        1265
+      ],
+      "type": "case",
+      "groupe": "Ceremonie_nom_lu"
+    },
+    "Ceremonie_nom_lu_non": {
+      "page": 2,
+      "boite": [
+        970,
+        1250,
+        985,
+        1265
+      ],
+      "type": "case",
+      "groupe": "Ceremonie_nom_lu"
+    },
+    "Inscription_memorielle_oui": {
+      "page": 2,
+      "boite": [
+        849,
+        1497,
+        864,
+        1512
+      ],
+      "type": "case",
+      "groupe": "Inscription_memorielle"
+    },
+    "Inscription_memorielle_non": {
+      "page": 2,
+      "boite": [
+        966,
+        1497,
+        981,
+        1512
+      ],
+      "type": "case",
+      "groupe": "Inscription_memorielle"
+    },
+    "Referente_aucune": {
+      "page": 2,
+      "boite": [
+        175,
+        1027,
+        197,
+        1049
+      ],
+      "type": "case",
+      "groupe": "Personne_referente"
+    },
+    "Referente_designee": {
+      "page": 2,
+      "boite": [
+        175,
+        1074,
+        197,
+        1096
+      ],
+      "type": "case",
+      "groupe": "Personne_referente"
+    },
+    "Referent1_nom": {
+      "page": 2,
+      "boite": [
+        222,
+        1129,
+        780,
+        1179
+      ],
+      "type": "nom"
+    },
+    "Referent1_prenom": {
+      "page": 2,
+      "boite": [
+        265,
+        1179,
+        780,
+        1229
+      ],
+      "type": "nom",
+      "si": "Referent1_nom",
+      "prenom": true,
+      "genre_selon": "Referent1_genre"
+    },
+    "Referent1_genre_femme": {
+      "page": 2,
+      "boite": [
+        254,
+        1255,
+        269,
+        1270
+      ],
+      "type": "case",
+      "groupe": "Referent1_genre",
+      "si": "Referent1_nom"
+    },
+    "Referent1_genre_homme": {
+      "page": 2,
+      "boite": [
+        378,
+        1255,
+        393,
+        1270
+      ],
+      "type": "case",
+      "groupe": "Referent1_genre",
+      "si": "Referent1_nom"
+    },
+    "Referent1_genre_autre": {
+      "page": 2,
+      "boite": [
+        491,
+        1255,
+        506,
+        1270
+      ],
+      "type": "case",
+      "groupe": "Referent1_genre",
+      "si": "Referent1_nom"
+    },
+    "Referent1_adresse": {
+      "page": 2,
+      "boite": [
+        251,
+        1278,
+        780,
+        1328
+      ],
+      "type": "texte",
+      "si": "Referent1_nom"
+    },
+    "Referent1_codepostal": {
+      "page": 2,
+      "boite": [
+        293,
+        1328,
+        780,
+        1378
+      ],
+      "type": "chiffres",
+      "si": "Referent1_nom"
+    },
+    "Referent1_ville": {
+      "page": 2,
+      "boite": [
+        217,
+        1378,
+        780,
+        1428
+      ],
+      "type": "texte",
+      "si": "Referent1_nom",
+      "format": "majuscules"
+    },
+    "Referent1_tel": {
+      "page": 2,
+      "boite": [
+        199,
+        1428,
+        780,
+        1478
+      ],
+      "type": "chiffres",
+      "si": "Referent1_nom",
+      "format": "telephone"
+    },
+    "Referent1_courriel": {
+      "page": 2,
+      "boite": [
+        250,
+        1478,
+        780,
+        1528
+      ],
+      "type": "courriel",
+      "si": "Referent1_nom",
+      "comparer_avec": {
+        "nom": "Referent1_nom",
+        "prenom": "Referent1_prenom"
+      }
+    },
+    "Referent2_nom": {
+      "page": 2,
+      "boite": [
+        222,
+        1578,
+        780,
+        1628
+      ],
+      "type": "nom"
+    },
+    "Referent2_prenom": {
+      "page": 2,
+      "boite": [
+        265,
+        1628,
+        780,
+        1678
+      ],
+      "type": "nom",
+      "si": "Referent2_nom",
+      "prenom": true,
+      "genre_selon": "Referent2_genre"
+    },
+    "Referent2_genre_femme": {
+      "page": 2,
+      "boite": [
+        254,
+        1705,
+        269,
+        1720
+      ],
+      "type": "case",
+      "groupe": "Referent2_genre",
+      "si": "Referent2_nom"
+    },
+    "Referent2_genre_homme": {
+      "page": 2,
+      "boite": [
+        361,
+        1705,
+        376,
+        1720
+      ],
+      "type": "case",
+      "groupe": "Referent2_genre",
+      "si": "Referent2_nom"
+    },
+    "Referent2_genre_autre": {
+      "page": 2,
+      "boite": [
+        475,
+        1705,
+        490,
+        1720
+      ],
+      "type": "case",
+      "groupe": "Referent2_genre",
+      "si": "Referent2_nom"
+    },
+    "Referent2_adresse": {
+      "page": 2,
+      "boite": [
+        251,
+        1728,
+        780,
+        1778
+      ],
+      "type": "texte",
+      "si": "Referent2_nom"
+    },
+    "Referent2_codepostal": {
+      "page": 2,
+      "boite": [
+        293,
+        1777,
+        780,
+        1827
+      ],
+      "type": "chiffres",
+      "si": "Referent2_nom"
+    },
+    "Referent2_ville": {
+      "page": 2,
+      "boite": [
+        217,
+        1827,
+        780,
+        1877
+      ],
+      "type": "texte",
+      "si": "Referent2_nom",
+      "format": "majuscules"
+    },
+    "Referent2_tel": {
+      "page": 2,
+      "boite": [
+        199,
+        1877,
+        780,
+        1927
+      ],
+      "type": "chiffres",
+      "si": "Referent2_nom",
+      "format": "telephone"
+    },
+    "Referent2_courriel": {
+      "page": 2,
+      "boite": [
+        250,
+        1927,
+        780,
+        1977
+      ],
+      "type": "courriel",
+      "si": "Referent2_nom",
+      "comparer_avec": {
+        "nom": "Referent2_nom",
+        "prenom": "Referent2_prenom"
+      }
+    },
+    "Signature_notice_RGPD": {
+      "page": 3,
+      "boite": [
+        895,
+        1920,
+        1600,
+        2045
+      ],
+      "type": "signature"
+    },
+    "Structure_accueil": {
+      "page": 1,
+      "boite": [
+        570,
+        1790,
+        1560,
+        1845
+      ],
+      "type": "texte",
+      "lire_imprime": true,
+      "consigne": "Recopie le nom de la structure d'accueil écrit à la suite du libellé « Désignation de la structure d'accueil : », qu'il soit imprimé ou manuscrit. Ne recopie pas ce libellé."
+    },
+    "Responsable_structure": {
+      "page": 1,
+      "boite": [
+        895,
+        1856,
+        1560,
+        1902
+      ],
+      "type": "texte",
+      "lire_imprime": true,
+      "consigne": "Recopie le nom, le prénom et le titre du responsable écrits à la suite du libellé « Signature du responsable de la structure d'accueil (nom, prénom) : », qu'ils soient imprimés ou manuscrits. Ne recopie pas ce libellé."
+    }
+  },
+  "zones_inactives": {}
+}

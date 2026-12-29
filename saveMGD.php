@@ -496,10 +496,10 @@ $exp_dir = './managed/';       // racine du répertoire d'import export
         'id',
         'label',
       ],
-      'where' => [
-        ['base_module', '=', 'don_corps'],
-        ['parent_id', 'IS EMPTY'],
-      ],
+    'where' => [
+      ['OR', [['parent_id.id', 'IS EMPTY'], ['parent_id:name', '=', 'Administer']]],
+      ['base_module', '=', 'don_corps'],
+    ],
       'checkPermissions' => FALSE,
     ]);
 
@@ -515,6 +515,10 @@ $exp_dir = './managed/';       // racine du répertoire d'import export
       unset ($output);
     }
   }
+
+  
+
+
 ### Fin de l'export des menus de navigation
 
 ### Nettoyage des fichiers mgd pour choix multiples et champs perso

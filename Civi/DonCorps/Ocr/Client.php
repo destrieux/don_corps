@@ -9,7 +9,7 @@ class Client {
 
   private \GuzzleHttp\Client $http;
 
-  public function __construct(string $url = NULL, string $jeton = NULL) {
+  public function __construct(?string $url = NULL, ?string $jeton = NULL) {
     $url = rtrim($url ?? (string) \Civi::settings()->get('don_corps_ocr_url'), '/');
     $jeton = $jeton ?? (string) \Civi::settings()->get('don_corps_ocr_jeton');
     if (!$url || !$jeton) {

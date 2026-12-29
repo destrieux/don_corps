@@ -13,7 +13,7 @@ return [
         'label' => E::ts('Proches'),
         'contact_type' => 'Individual',
         'contact_sub_type' => ['Proches'],
-        'weight' => 3,
+        'weight' => 2,
         'blocks' => [
           [
             [

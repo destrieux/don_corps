@@ -17,7 +17,7 @@ return [
           'access CiviContribute',
         ],
         'has_separator' => NULL,
-        'weight' => 41,
+        'weight' => 42,
       ],
       'match' => ['name', 'domain_id'],
     ],

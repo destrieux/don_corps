@@ -1,0 +1,10 @@
+# Jamais dans le dépôt ni dans l'archive : jeton, formulaires, données téléchargées
+ocr.env
+travaux/
+prenoms.zip
+prenoms.csv
+communes_cache.json
+__pycache__/
+*.pyc
+dist/
+*.pdf

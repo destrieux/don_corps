@@ -1,7 +1,7 @@
 <?php
 use CRM_DonCorps_ExtensionUtil as E;
 
-// Option values du groupe email_greeting, exportées le 2026-12-22 10:32
+// Option values du groupe email_greeting, exportées le 2026-12-28 13:44
 return [
   [
     'entity' => 'OptionValue',

@@ -1,0 +1,42 @@
+# /etc/systemd/system/ocr.service
+# Service OCR des formulaires de don du corps, appelé par CiviCRM (par le tunnel SSH).
+#   code et modèles : /opt/ocr-don-corps          (root, lecture seule pour le service)
+#   réglages        : /etc/ocr-don-corps/ocr.env  (root:ocr, 640, contient OCR_JETON)
+#   données         : /var/lib/ocr-don-corps      (ocr, 700 : travaux en cours, prénoms, communes)
+[Unit]
+Description=Service OCR des formulaires de don du corps (appelé par CiviCRM)
+After=network-online.target ollama.service
+Wants=network-online.target ollama.service
+
+[Service]
+User=ocr
+Group=ocr
+WorkingDirectory=/opt/ocr-don-corps
+EnvironmentFile=/etc/ocr-don-corps/ocr.env
+Environment=OCR_DONNEES=/var/lib/ocr-don-corps/donnees
+ExecStart=/opt/ocr-don-corps/env/bin/python3 /opt/ocr-don-corps/serveur_ocr.py \
+  --hote 127.0.0.1 --port 8765 \
+  --modeles /opt/ocr-don-corps/modeles --travaux /var/lib/ocr-don-corps/travaux
+Restart=on-failure
+RestartSec=5
+
+# /var/lib/ocr-don-corps créé par systemd, réservé au compte ocr
+StateDirectory=ocr-don-corps
+StateDirectoryMode=0700
+UMask=0077
+
+# Cloisonnement : le service ne peut écrire que dans /var/lib/ocr-don-corps
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target
