@@ -31,13 +31,27 @@ class AideReglages implements \Civi\Core\HookInterface {
       'weight' => -100,
     ]);
     \CRM_Core_Region::instance('page-body')->add([
-      'script' => self::scriptGrise(),
+      'script' => self::scriptNumerotation(\Civi\DonCorps\Numerotation::preparerReglages($form)) . self::scriptGrise(),
       'weight' => 100,
     ]);
   }
 
+  /** Sous « Format / premier numéro » : prochain numéro et, s'il y en a, numéros en double. */
+  private static function scriptNumerotation(array $textes): string {
+    $json = json_encode($textes, JSON_HEX_TAG | JSON_HEX_AMP | JSON_FORCE_OBJECT);
+    return <<<JS
+CRM.$(function ($) {
+  var textes = $json;
+  var \$in = $('[name="doncorps_numerotation_format"]');
+  if (textes.alerte) { $('<div class="messages warning no-popup">').text(textes.alerte).insertAfter(\$in); }
+  if (textes.prochain) { $('<div class="description don-corps-prochain">').css('font-weight', 'bold').text(textes.prochain).insertAfter(\$in); }
+});
+
+JS;
+  }
+
   /**
-   * Place « Format des numéros de carte » dans une section « Réglages généraux » en haut de la
+   * Place les numéros (carte, pièce ou corps) dans une section « Réglages généraux » en haut de la
    * page, puis l'aide et les réglages de l'OCR dessous.
    * Case « Utiliser l'OCR » décochée : les autres réglages de l'OCR sont grisés. Ils restent envoyés
    * à l'enregistrement (pas de « disabled », qui les viderait) et sont conservés.
@@ -48,7 +62,7 @@ CRM.$(function ($) {
   var $case = $('input[name="don_corps_ocr_actif"]');
   if (!$case.length) { return; }
   var $form = $case.closest('form');
-  var $masque = $form.find('[name="don_corps_ocr_masque_carte"]');
+  var $masque = $form.find('[name="don_corps_ocr_masque_carte"], [name^="doncorps_numerotation_"]');
   var $ligne = $masque.closest('tr, .crm-section');
   var $bloc = $form.find('.crm-form-block').first();
   if (!$bloc.length) { $bloc = $form; }
@@ -165,6 +179,13 @@ JS;
       <dd><code>A</code> = un chiffre de l'année, <code>N</code> = un chiffre du numéro, les autres caractères sont fixes.
       Ex. <code>37#AAAA-NNNNN</code> donne <code>37#2026-00012</code>. Ce format sert aux numéros proposés au clic
       (n° de don, d'annulation, de décès), ainsi qu'à la lecture OCR et au contrôle à la validation.</dd>
+      <dt>Numérotation automatique (N° de pièce ou de corps)</dt>
+      <dd>Sur Oui, le numéro suivant est proposé dans le formulaire et reste modifiable ; s'il manque (import, API), il est
+      attribué à l'enregistrement. Sur Oui comme sur Non, un numéro déjà utilisé est refusé.</dd>
+      <dt>Format / premier numéro</dt>
+      <dd>Un numéro complet, ex. <code>0000001</code> ou <code>T-2026-001</code> : le dernier groupe de chiffres augmente de 1,
+      le reste est conservé. Le compteur ne redescend jamais : le numéro d'une fiche supprimée n'est pas réattribué.
+      Un nouveau préfixe commence une nouvelle série.</dd>
       <dt>Utiliser l'OCR</dt>
       <dd>Case décochée par défaut. Quand elle est décochée et enregistrée, l'entrée « Inscriptions scannées OCR » du menu
       ContactsDDC, les pages de dépôt et de validation et la tâche planifiée « Lecture OCR des inscriptions » sont
