@@ -99,7 +99,7 @@ return [
     'name' => 'Navigation_SearchDDC_Navigation_anonymises_purges',
     'entity' => 'Navigation',
     'cleanup' => 'unused',
-    'update' => 'unmodified',
+    'update' => 'always',
     'params' => [
       'version' => 4,
       'values' => [
