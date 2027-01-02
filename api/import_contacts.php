@@ -5,12 +5,18 @@ ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
+if (PHP_SAPI !== 'cli') { // rend inaccessible par le web
+  http_response_code(403);
+  exit;
+}
 
 
 $exp_dir = '/Users/destri_c/Desktop/importLyon/';       // racine du répertoire d'import export
 $contact_default = 2; // id du contact par defaut lorsque le contact origine a disparu
 
-$custom = '/Applications/MAMP/htdocs/69-2026/wp-content/uploads/civicrm/custom';   // repertoire contenant les pdf
+//$custom = '/Applications/MAMP/htdocs/69-2026/wp-content/uploads/civicrm/custom';   // repertoire contenant les pdf
+$custom = rtrim(CRM_Core_Config::singleton()->customFileUploadDir, '/');
+
 $custom_orig = $custom."/custom_orig/";                                             // repertoire contenant les pdf de la base originale (cux qui sont utilisés sont  déplacés vers $custom)
 
 $check_custom_field = 1;

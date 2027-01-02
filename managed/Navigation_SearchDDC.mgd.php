@@ -105,7 +105,7 @@ return [
       'values' => [
         'label' => E::ts('Contacts anonymisés (purgés)'),
         'name' => 'anonymises purges',
-        'url' => '[cms.root]/wp-admin/admin.php?page=CiviCRM&q=civicrm%2Fsearch#/display/Anonymis_s_par_la_purge/Anonymis_s_par_la_purge',
+        'url' => 'civicrm/search#/display/Anonymis_s_par_la_purge/Anonymis_s_par_la_purge',
         'icon' => 'crm-i fa-list-alt',
         'permission_operator' => 'AND',
         'parent_id.name' => 'SearchDDC',
