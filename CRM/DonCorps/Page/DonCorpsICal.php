@@ -12,9 +12,12 @@
  * - identifiant unique de chaque événement ;
  * - URL permettant d'accéder à l'événement CiviCRM.
  *
- * Cette classe est appelée directement par le point d'entrée WordPress
- * du flux iCalendar et doit donc pouvoir fonctionner sans session
- * CiviCRM ni contrôle de permissions utilisateur.
+ * Cette classe est appelée par Calendar::serve(), après vérification du
+ * token, sous WordPress comme sous CiviCRM Standalone. Elle doit donc
+ * pouvoir fonctionner sans session CiviCRM ni contrôle de permissions.
+ *
+ * Attention : elle ne vérifie pas le token elle-même. Toute route qui y mène
+ * directement doit être réservée aux utilisateurs autorisés.
  */
 
 class CRM_DonCorps_Page_DonCorpsICal extends CRM_Core_Page {
@@ -141,11 +144,12 @@ class CRM_DonCorps_Page_DonCorpsICal extends CRM_Core_Page {
      * ne pas interrompre un caractère UTF-8.
      */
     $result = '';
+    $max = 75;
 
-    while (strlen($line) > 75) {
+    while (strlen($line) > $max) {
 
         // Couper sans couper un caractère UTF-8
-        $cut = 75;
+        $cut = $max;
 
         while ($cut > 0 && (ord($line[$cut]) & 0xC0) === 0x80) {
             $cut--;
@@ -153,6 +157,9 @@ class CRM_DonCorps_Page_DonCorpsICal extends CRM_Core_Page {
 
         $result .= substr($line, 0, $cut) . "\r\n ";
         $line = substr($line, $cut);
+
+        // Les lignes suivantes commencent par un espace, compté dans les 75 octets
+        $max = 74;
     }
 
     return $result . $line;
@@ -255,8 +262,8 @@ class CRM_DonCorps_Page_DonCorpsICal extends CRM_Core_Page {
                                               // escapeIcal échappe les caractères spéciaux iCalendar (, ;  \...)
                                               // réécrit en precedant les caractesrs speciaux par
       
-      $eventUrl = home_url('/?page=CiviCRM&q=civicrm/event/info&id=' . $event['id']);
-      $output[] = 'URL:'. $this->escapeIcal($eventUrl);
+      // Une propriété de type URI ne s'échappe pas comme un texte
+      $output[] = 'URL:' . $this->getEventUrl((int) $event['id']);
           
 
       $output[] = 'UID:doncorps-' . $event['id'] . '@civicrm';// identifiant unique de l'évenement construit à parti de son id dans civicrm
@@ -274,7 +281,11 @@ class CRM_DonCorps_Page_DonCorpsICal extends CRM_Core_Page {
       $conservation = $event['Donn_es_techniques.Conservation'] ?? '';
       $installation = $event['Donn_es_techniques.Installation_des_corps'] ?? '';
       $remarques = $event['Donn_es_techniques.Remarques'] ?? '';
-      $nombre = $event['Participants.Nombre_d_apprenants']." | ".$event['Participants.Nombre_de_formateurs']." | ".$event['Participants.Nombre_de_Staff'] ?? '0';
+      $nombre = implode(' | ', [
+        $event['Participants.Nombre_d_apprenants'] ?? '0',
+        $event['Participants.Nombre_de_formateurs'] ?? '0',
+        $event['Participants.Nombre_de_Staff'] ?? '0',
+      ]);
       
 
         // Les champs sont regroupés en plusieurs lignes afin de conserver
@@ -337,6 +348,24 @@ class CRM_DonCorps_Page_DonCorpsICal extends CRM_Core_Page {
     }
     CRM_Utils_System::civiExit();
   } 
+
+  /**
+   * URL de la page d'information de l'événement, selon la plateforme.
+   */
+  private function getEventUrl(int $eventId): string {
+    if (CIVICRM_UF === 'WordPress') {
+      return home_url('/?page=CiviCRM&q=civicrm/event/info&id=' . $eventId);
+    }
+
+    return CRM_Utils_System::url(
+      'civicrm/event/info',
+      ['reset' => 1, 'id' => $eventId],
+      TRUE,
+      NULL,
+      FALSE,
+      TRUE
+    );
+  }
 
   private function escapeIcal($value) {
     /**

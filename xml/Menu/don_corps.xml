@@ -12,12 +12,23 @@
   Le paramètre is_public permet à CiviCRM de rendre ces routes
   accessibles sans session CiviCRM.
 -->
+
+
 <menu>
+<!--
   <item>
     <path>civicrm/event/doncorpsical</path>
     <title>Don Corps iCalendar</title>
     <page_callback>CRM_DonCorps_Page_DonCorpsICal</page_callback>
     <access_callback>1</access_callback>
+    <is_public>true</is_public>
+  </item>
+  -->
+  <item>
+    <path>civicrm/doncorps/ical-feed</path>
+    <page_callback>CRM_DonCorps_Page_DonCorpsICalFeed</page_callback>
+    <title>Flux iCalendar</title>
+    <access_arguments>*always allow*</access_arguments>
     <is_public>true</is_public>
   </item>
   <item>

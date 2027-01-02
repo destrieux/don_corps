@@ -13,7 +13,10 @@ use CRM_DonCorps_ExtensionUtil as E;
  * Le token n'est jamais stocké en clair : seul son hash SHA-256 est
  * enregistré dans la table civicrm_don_corps_ical_token.
  *
- * Le flux est exposé par WordPress via le paramètre `doncorps_ical`.
+ * Le flux est exposé :
+ * - sous WordPress, via le paramètre `doncorps_ical` (template_redirect) ;
+ * - sous CiviCRM Standalone, via la route publique civicrm/doncorps/ical-feed.
+ *
  * Avant de générer le calendrier, le token est vérifié et doit être actif.
  * L'accès au flux se fait ensuite sans contrôle de permissions CiviCRM,
  * pour permettre l'abonnement depuis Apple Calendar ou toute autre
@@ -23,16 +26,17 @@ use CRM_DonCorps_ExtensionUtil as E;
  * d'un nouveau token désactive l'ancien.
  *
  * Voir aussi :
- * - xml/Menu/don_corps.xml : déclare les routes des deux pages ci-dessous ;
+ * - xml/Menu/don_corps.xml : déclare les routes des pages ci-dessous ;
+ * - CRM_DonCorps_Page_DonCorpsICalFeed (civicrm/doncorps/ical-feed) : point d'entrée public, vérifie le token ;
  * - CRM_DonCorps_Page_DonCorpsICal (civicrm/event/doncorpsical) : génère le flux iCalendar ;
  * - CRM_DonCorps_Page_DonCorpsICalToken (civicrm/doncorps/ical-token) : gestion de l'abonnement ;
- * - templates/CRM/DonCorps/Page/DonCorpsIcalToken.tpl : template de la page d'abonnement ;
+ * - templates/CRM/DonCorps/Page/DonCorpsICalToken.tpl : template de la page d'abonnement ;
  * - sql/install.sql : création de la table des tokens (via Calendar::installTable()).
  */
 class Calendar {
 
   /**
-   * Branche le flux sur WordPress.
+   * Branche le flux sur WordPress. Sans effet sur les autres plateformes.
    *
    * À l'étape template_redirect (juste avant que WordPress charge le template
    * de la page), WordPress appelle Calendar::feed().
@@ -61,21 +65,27 @@ class Calendar {
   }
 
   /**
-   * Expose le flux iCalendar via WordPress.
+   * Point d'entrée WordPress (template_redirect).
    *
-   * Cette interception par template_redirect est nécessaire car, sous
-   * WordPress, une URL CiviCRM classique peut être interceptée par le CMS
-   * et renvoyer une page HTML au lieu du flux text/calendar.
-   *
-   * Le token est validé avant tout accès aux données CiviCRM.
+   * Cette interception est nécessaire car, sous WordPress, une URL CiviCRM
+   * classique peut être interceptée par le CMS et renvoyer une page HTML
+   * au lieu du flux text/calendar.
    */
   public static function feed(): void {
-    if (!isset($_GET['doncorps_ical'])) {
-      return;
+    if (isset($_GET['doncorps_ical'])) {
+      self::serve();
     }
+  }
 
-    $token = (string) ($_GET['token'] ?? '');
-    if ($token === '') {
+  /**
+   * Vérifie le token, renvoie le flux et arrête l'exécution.
+   *
+   * Commun à WordPress et Standalone. Le token est validé avant tout accès
+   * aux données CiviCRM.
+   */
+  public static function serve(): void {
+    $token = $_GET['token'] ?? '';
+    if (!is_string($token) || $token === '') {
       self::deny('Accès refusé');
     }
 
@@ -91,6 +101,27 @@ class Calendar {
 
     (new \CRM_DonCorps_Page_DonCorpsICal())->run();
     exit;
+  }
+
+  /**
+   * Construit l'URL d'abonnement adaptée à la plateforme.
+   */
+  public static function feedUrl(string $token): string {
+    if (CIVICRM_UF === 'WordPress') {
+      return add_query_arg(
+        ['doncorps_ical' => 1, 'token' => $token],
+        home_url('/')
+      );
+    }
+
+    return \CRM_Utils_System::url(
+      'civicrm/doncorps/ical-feed',
+      ['token' => $token],
+      TRUE,
+      NULL,
+      FALSE,
+      TRUE
+    );
   }
 
   /**
@@ -110,7 +141,7 @@ class Calendar {
    * Répond 403 avec un message texte et arrête l'exécution.
    */
   private static function deny(string $message): void {
-    status_header(403);
+    http_response_code(403);
     header('Content-Type: text/plain; charset=utf-8');
     echo $message;
     exit;

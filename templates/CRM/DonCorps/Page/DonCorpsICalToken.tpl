@@ -29,8 +29,6 @@
  *}
 
 <style>
-
-<style>
 .don-corps-ical {
     max-width: 950px;
     margin: 30px auto;
@@ -213,15 +211,9 @@
         />
 
         <button
-        {*
-        * Copie l'URL dans le presse-papiers sans exposer de traitement
-        * supplémentaire côté serveur.
-        *}
           type="button"
           class="don-corps-ical-button don-corps-ical-generate"
-          onclick="navigator.clipboard.writeText(
-            document.getElementById('don-corps-ical-url').value
-          );">
+          id="don-corps-ical-copy">
           Copier
         </button>
 
@@ -233,6 +225,45 @@
       </p>
 
     </div>
+
+    {*
+     * Copie l'URL dans le presse-papiers, sans traitement côté serveur.
+     * navigator.clipboard n'est disponible qu'en HTTPS ou sur localhost :
+     * sinon, on sélectionne le champ et on utilise execCommand('copy').
+     *}
+    {literal}
+    <script>
+    (function () {
+      const input = document.getElementById('don-corps-ical-url');
+      const button = document.getElementById('don-corps-ical-copy');
+      if (!input || !button) {
+        return;
+      }
+
+      button.addEventListener('click', async function () {
+        let copied = false;
+
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(input.value);
+            copied = true;
+          }
+        }
+        catch (e) {
+          // On passe à la méthode de secours
+        }
+
+        if (!copied) {
+          input.focus();
+          input.select();
+          copied = document.execCommand('copy');
+        }
+
+        button.textContent = copied ? 'Copié' : 'Faites Cmd+C';
+      });
+    })();
+    </script>
+    {/literal}
 
   {/if}
 
