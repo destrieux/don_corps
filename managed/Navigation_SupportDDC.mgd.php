@@ -162,7 +162,7 @@ return [
         'label' => E::ts('Développeur'),
         'name' => 'DeveloperDDC',
         'permission' => [
-          'Administrer CiviCRM',
+          'administer CiviCRM',
         ],
         'parent_id.name' => 'SupportDDC',
         'has_separator' => 1,
@@ -182,7 +182,7 @@ return [
         'name' => 'API Explorer',
         'url' => 'civicrm/api3',
         'permission' => [
-          'Administrer CiviCRM',
+          'administer CiviCRM',
         ],
         'parent_id.name' => 'DeveloperDDC',
         'has_separator' => NULL,
@@ -202,7 +202,7 @@ return [
         'name' => 'Api Explorer v4',
         'url' => 'civicrm/api4#/explorer',
         'permission' => [
-          'Administrer CiviCRM',
+          'administer CiviCRM',
         ],
         'parent_id.name' => 'DeveloperDDC',
         'has_separator' => NULL,
@@ -222,7 +222,7 @@ return [
         'name' => 'Developer Docs',
         'url' => 'https://civicrm.org/developer-documentation?src=iam',
         'permission' => [
-          'Administrer CiviCRM',
+          'administer CiviCRM',
         ],
         'parent_id.name' => 'DeveloperDDC',
         'has_separator' => NULL,

@@ -62,7 +62,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;  ## pour créer nouv
 use Civi\DonCorps\Install\UpdateSearchGroups;   ## MAJ du nom des grouopes utilisés dans les requêtes
 use Civi\DonCorps\Install\SearchUpdateTag;      ## MAJ des tokens des searches
 use Civi\DonCorps\Contacts\ImportCDC;           ## import des CDC, de leurz adresses, telephones ...
-use Civi\DonCorps\WPUsers\WPPriviledges;        ## export - import des privilèges civicrm/WP
+use Civi\DonCorps\Install\Priviledges;          ## export - import des privilèges civicrm
 use Civi\DonCorps\Entities\InstallEntities;     ## création des entités
 use Civi\DonCorps\Install\InstallProfile;       ## installation des profils depuis managed/UFGroup...mgd.php.disable
 use Civi\DonCorps\Install\Params;               ## règle les parametres de localisation, date... Parametres dans Civi/Install/Settings.php
@@ -397,15 +397,15 @@ function don_corps_civicrm_buildForm($formName, &$form) {
   #@link https://docs.civicrm.org/dev/en/latest/hooks/hook_civicrm_enable
   function don_corps_civicrm_postInstall() {
 
-    $msg="*** Modification des privilèges civicrm selon le rôle wordpress";
-      \Civi::log()->info("don_corps : ".$msg);
-      WPPriviledges::ModifyCaps('00_Civicrm_WP_perm.txt');
 
+    $msg="*** Modification des privilèges civicrm";
+      \Civi::log()->info("don_corps : ".$msg);
+      Priviledges::ModifyCaps('Civicrm_perm.txt');
+    
+    
     $msg="*** Modification des parametres de localisation, date..."; 
       \Civi::log()->info("don_corps : ".$msg);
       Params::Apply();
-
-    
     
     $msg="*** Ajout des centres de don du corps";
       \Civi::log()->info("don_corps : ".$msg);

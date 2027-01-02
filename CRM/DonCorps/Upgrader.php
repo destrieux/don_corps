@@ -4,7 +4,7 @@ use Civi\DonCorps\Install\UpdateSearchGroups;   ## MAJ du nom des grouopes utili
 use Civi\DonCorps\Install;
 use Civi\DonCorps\Install\SearchUpdateToken;  // MAJ des tokens des searches
 use Civi\DonCorps\Install\CustomFieldFilter;  // MAJ des filtres par groupes sur champs de recherche d'individus   
-use Civi\DonCorps\WPUsers\WPPriviledges;      // MAJ des permissions pour inclure gesiont saisines
+use Civi\DonCorps\Install\Priviledges;        // MAJ des permissions pour inclure gesiont saisines
 use Civi\DonCorps\Entities\InstallEntities;     ## création des entités
 use Civi\DonCorps\Install\InstallProfile;       ## installation des profils depuis managed/UFGroup...mgd.php.disable
 use Civi\DonCorps\Install\SearchUpdateTag;
@@ -152,8 +152,9 @@ class CRM_DonCorps_Upgrader extends \CRM_Extension_Upgrader_Base {
         echo $msg.PHP_EOL;
       }
     ### Modifie les permissions civicrm pour ajouter la gestion des saisines
-     WPPriviledges::ModifyCaps('00_Civicrm_WP_perm.txt');
+      Priviledges::ModifyCaps('Civicrm_perm.txt');
 
+     
       $msg= $vers_msg." Modification des filtres de champs personnalisés";
         \Civi::log()->info("don_corps : ".$msg);
         CustomFieldFilter::applyGroupFilter('D_posant', 'groupe_d_posants_porteurs_potent_24');
@@ -169,11 +170,18 @@ class CRM_DonCorps_Upgrader extends \CRM_Extension_Upgrader_Base {
   public function upgrade_2034(): bool {
       $vers_msg="** UPGRADE 2034 : ";
       ## MAJ les provilèges civicrm
-      $msg= $vers_msg." Modification des privilèges civicrm selon le rôle wordpress";
+
+
+      $msg= $vers_msg." Modification des privilèges civicrm";
         \Civi::log()->info("don_corps : ".$msg);
-        WPPriviledges::ModifyCaps('00_Civicrm_WP_perm.txt');
-              return TRUE;
-    }   
+        Priviledges::ModifyCaps('Civicrm_perm.txt');
+    
+
+    return TRUE;
+  }   
+
+
+
 
   public function upgrade_2042(): bool {
     $vers_msg="** UPGRADE 2042 : ";

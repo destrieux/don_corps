@@ -1,7 +1,7 @@
 <?php
 eval(`cv php:boot`);
 use CRM_DonCorps_ExtensionUtil as E;
-use Civi\DonCorps\WPUsers\WPPriviledges;
+use Civi\DonCorps\Install\Priviledges;
 use Civi\DonCorps\Export\OptionValues;
 use Civi\DonCorps\Export\CleanManagedFiles;
 
@@ -548,7 +548,6 @@ CleanManagedFiles::cleanMgd();
 ### Fin de l'export des CDC dans le repertoire managed/
 
 ### Export des privilèges civicrm selon le rôle WP
-  WPPriviledges::ExportCaps('00_Civicrm_WP_perm.txt');
-
+      Priviledges::ExportCaps('00_Civicrm_WP_perm.txt');
 
 

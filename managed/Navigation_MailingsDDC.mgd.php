@@ -153,7 +153,7 @@ return [
         'name' => 'Entêtes, Pieds de pages et messages automatiques',
         'url' => 'civicrm/admin/component?reset=1',
         'permission' => [
-          'Administrer CiviCRM',
+          'administer CiviCRM',
           'access CiviMail',
           'access CiviCRM',
         ],
@@ -175,7 +175,7 @@ return [
         'name' => 'Adresses courriel d\'expédition',
         'url' => 'civicrm/admin/options/from_email_address?reset=1',
         'permission' => [
-          'Administrer CiviCRM',
+          'administer CiviCRM',
           'access CiviCRM',
         ],
         'permission_operator' => 'OR',

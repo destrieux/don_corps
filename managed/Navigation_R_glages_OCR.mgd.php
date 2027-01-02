@@ -6,7 +6,7 @@ return [
     'name' => 'Navigation_R_glages_OCR',
     'entity' => 'Navigation',
     'cleanup' => 'unused',
-    'update' => 'unmodified',
+    'update' => 'always',
     'params' => [
       'version' => 4,
       'values' => [

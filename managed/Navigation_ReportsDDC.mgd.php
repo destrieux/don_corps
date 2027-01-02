@@ -72,7 +72,7 @@ return [
         'name' => 'Contact Reports',
         'url' => 'civicrm/report/list?compid=99&reset=1',
         'permission' => [
-          'Administrer CiviCRM',
+          'administer CiviCRM',
           'access CiviCRM',
         ],
         'permission_operator' => 'OR',
